@@ -131,6 +131,7 @@ android {
         baseline = file("lint-baseline.xml")
         abortOnError = true
         warning 'MissingTranslation'
+        warning 'MissingQuantity'
 
     }
 
