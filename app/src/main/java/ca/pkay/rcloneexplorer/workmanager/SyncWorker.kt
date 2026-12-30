@@ -187,12 +187,12 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
                     try {
                         val logline = JSONObject(line)
                         val level = logline.optString("level")
-                        if (sIsLoggingEnabled && (level == "error" || level == "warning")) {
+                        if (sIsLoggingEnabled && (StatusObject.isErrorLevel(level) || level == "warning")) {
                             log2File.log(line)
                         }
 
                         //todo: migrate this to StatusObject, so that we can handle everything properly.
-                        if (level == "error") {
+                        if (StatusObject.isErrorLevel(level)) {
                             statusObject.parseLoglineToStatusObject(logline)
                         } else if (level == "warning" || logline.has("stats")) {
                             statusObject.parseLoglineToStatusObject(logline)

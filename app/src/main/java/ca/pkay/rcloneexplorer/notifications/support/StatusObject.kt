@@ -24,6 +24,13 @@ class StatusObject(var mContext: Context){
     companion object {
         private val retryAttemptPattern =
             Regex("""^Attempt (\d+)/(\d+) failed with (\d+) errors?.*""")
+
+        // rclone logs a fatal error (fs.Fatalf) as "critical" and a panic (fs.Panicf) as "alert".
+        private val errorLevels = setOf("error", "critical", "alert")
+
+        fun isErrorLevel(level: String): Boolean {
+            return level in errorLevels
+        }
     }
 
     fun getSpeed(): String {
@@ -86,21 +93,21 @@ class StatusObject(var mContext: Context){
     }
 
     fun getErrorMessage(): String {
-        if(mLogline.has("msg") && mLogline.getString("level") == "error") {
+        if(mLogline.has("msg") && isErrorLevel(mLogline.getString("level"))) {
             return mLogline.getString("msg")
         }
         return ""
     }
 
     fun getErrorObject(): String {
-        if(mLogline.has("msg") && mLogline.getString("level") == "error") {
+        if(mLogline.has("msg") && isErrorLevel(mLogline.getString("level"))) {
             return mLogline.optString("object", "")
         }
         return ""
     }
 
     fun parseLoglineToStatusObject(logLine: JSONObject) {
-        if(logLine.getString("level") == "error") {
+        if(isErrorLevel(logLine.getString("level"))) {
             clearObject()
             mLogline = logLine
 
