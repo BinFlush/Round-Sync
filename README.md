@@ -7,6 +7,15 @@
 A cloud file manager, powered by rclone.
 Visit [https://roundsync.com](https://roundsync.com) for more information!
 
+## What this copy changes
+This repository is a personal, modified copy of the AB fork described below, taken at its release `v2.6.1-ab` (commit `20e539bf`). It is kept as close to that as possible. Each change made here is listed with its date and its reason:
+
+* 2026-12-30: pin the build's `setup-android` step to `platform-tools`. Its default `tools` package has been removed from the Android SDK, so the build failed. (`1b7ee744`)
+* 2026-12-30: fix a `WrongThread` lint error in `MarkdownView`. The lint check failed on it. (`43cd0e5a`)
+* 2026-12-30: treat the lint check `MissingQuantity` as a warning. It failed on two Catalan texts, and translations are left to people who read the language. (`e5dd1b30`)
+* 2026-12-30: remove the "Verify dependency chain" workflow (`dependencies.yml`). It ran on every `build.gradle` change, executed unpinned third-party code, and was failing. It used `tj-actions/changed-files@v44`, a mutable tag on an action hit by a 2025 supply-chain attack (CVE-2025-30066) that leaked CI secrets to logs. (`02a2d87c`)
+* 2026-12-30: count rclone's fatal log lines as errors. A sync that failed at start, for example because the remote could not be reached, showed "unknown rclone-error" instead of the reason. (`20c66dff`)
+
 ## AB fork
 Personal fork with some newer patches merged.
 
