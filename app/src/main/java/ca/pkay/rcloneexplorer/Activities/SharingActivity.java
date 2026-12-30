@@ -3,8 +3,10 @@ package ca.pkay.rcloneexplorer.Activities;
 import static ca.pkay.rcloneexplorer.util.ActivityHelper.tryStartService;
 
 import android.annotation.SuppressLint;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.AsyncTask;
@@ -196,6 +198,17 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         }
     }
 
+    private boolean isForeignContent(@NonNull Uri uri) {
+        String authority = uri.getAuthority();
+        if (!ContentResolver.SCHEME_CONTENT.equals(uri.getScheme()) || authority == null) {
+            return false;
+        }
+        // An authority can carry a user id in front, as in "0@authority".
+        authority = authority.substring(authority.lastIndexOf('@') + 1);
+        ProviderInfo provider = getPackageManager().resolveContentProvider(authority, 0);
+        return provider == null || !getPackageName().equals(provider.packageName);
+    }
+
     private static boolean isPlainFileName(@NonNull String name) {
         return !name.isEmpty() && !name.contains("/") && !name.equals(".") && !name.equals("..");
     }
@@ -225,6 +238,14 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                 String fileName;
                 if (null == uri || null == uri.getScheme() || null == uri.getPath()) {
                     FLog.w(TAG, "Can't copy invalid uri %s", uri);
+                    success = false;
+                    continue;
+                }
+                // Only take what another app offers through its content provider. A file
+                // address, or one of this app's own providers, is opened with this app's
+                // own rights and can name files that the sending app may not read.
+                if (!isForeignContent(uri)) {
+                    FLog.w(TAG, "Can't copy uri that is not another app's content %s", uri);
                     success = false;
                     continue;
                 }
