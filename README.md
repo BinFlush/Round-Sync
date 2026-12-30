@@ -19,6 +19,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-30: stop exporting the components that start a task from an intent: `ShortcutServiceActivity`, `TriggerService`, `SyncService`, `TriggerReciever` and `SyncRestartAction`. They were open to every app on the device, without a permission. This switches off the "Intents" feature described below.
 * 2026-12-30: refuse a file shared into the app when its name is not a plain file name. The name comes with the share and was used unchecked as the path of the copy in the cache folder. A name such as `../x` leads out of that folder.
 * 2026-12-30: take a shared file only from another app's content provider. The address that comes with a share was opened unchecked. A `file://` address, or an address of one of the app's own providers, is opened with the app's own rights, whatever it names.
+* 2026-12-30: remove the updater. It looked for new versions in the original's repository and downloaded the original's app file, which has a different application id from this copy. Its two install permissions and its exported receiver go with it.
 
 ## AB fork
 Personal fork with some newer patches merged.
