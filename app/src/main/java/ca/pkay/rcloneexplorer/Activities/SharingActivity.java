@@ -196,6 +196,10 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         }
     }
 
+    private static boolean isPlainFileName(@NonNull String name) {
+        return !name.isEmpty() && !name.contains("/") && !name.equals(".") && !name.equals("..");
+    }
+
     @SuppressLint("StaticFieldLeak")
     private class CopyFile extends AsyncTask<Void, Void, Boolean> {
 
@@ -228,6 +232,13 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                 try {
                     fileName = resolveName(uri);
                 } catch (SecurityException e) {
+                    success = false;
+                    continue;
+                }
+                // The name comes with the share. Anything but a plain file name
+                // could place the copy outside of the cache directory.
+                if (!isPlainFileName(fileName)) {
+                    FLog.w(TAG, "Can't copy file with invalid name %s", fileName);
                     success = false;
                     continue;
                 }
