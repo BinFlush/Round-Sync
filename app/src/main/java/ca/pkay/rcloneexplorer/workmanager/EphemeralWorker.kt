@@ -215,7 +215,7 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
                     try {
                         val logline = JSONObject(line)
                         //todo: migrate this to StatusObject, so that we can handle everything properly.
-                        if (logline.getString("level") == "error") {
+                        if (StatusObject.isErrorLevel(logline.getString("level"))) {
                             if (sIsLoggingEnabled) {
                                 log2File?.log(line)
                             }
