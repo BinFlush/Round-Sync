@@ -16,6 +16,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-30: remove the "Verify dependency chain" workflow (`dependencies.yml`). It ran on every `build.gradle` change, executed unpinned third-party code, and was failing. It used `tj-actions/changed-files@v44`, a mutable tag on an action hit by a 2025 supply-chain attack (CVE-2025-30066) that leaked CI secrets to logs. (`02a2d87c`)
 * 2026-12-30: count rclone's fatal log lines as errors. A sync that failed at start, for example because the remote could not be reached, showed "unknown rclone-error" instead of the reason. (`20c66dff`)
 * 2026-12-30: remove the "Translations" workflow (`translations.yml`). It ran `tj-actions/changed-files@v44` on every pull request, and would run `fabasoad/translation-action@main` when a translation file changes: third-party code behind a mutable tag and a branch.
+* 2026-12-30: stop exporting the components that start a task from an intent: `ShortcutServiceActivity`, `TriggerService`, `SyncService`, `TriggerReciever` and `SyncRestartAction`. They were open to every app on the device, without a permission. This switches off the "Intents" feature described below.
 
 ## AB fork
 Personal fork with some newer patches merged.
