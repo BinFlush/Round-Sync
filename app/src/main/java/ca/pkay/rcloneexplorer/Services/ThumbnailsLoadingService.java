@@ -39,7 +39,7 @@ public class ThumbnailsLoadingService extends IntentService {
         String hiddenPath = "/" + intent.getStringExtra(HIDDEN_PATH) + '/' + remote.getName();
         int serverPort = intent.getIntExtra(SERVER_PORT, 29179);
         FLog.d(TAG, "onHandleIntent: hiddenPath=%s", hiddenPath);
-        process = rclone.serve(Rclone.SERVE_PROTOCOL_HTTP, serverPort, false, null, null, remote, "", hiddenPath);
+        process = rclone.serve(serverPort, remote, "", hiddenPath);
         if (process != null) {
             try {
                 if(PreferenceManager.getDefaultSharedPreferences(this).

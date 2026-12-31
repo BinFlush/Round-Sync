@@ -13,7 +13,6 @@
     <string name="about">关于</string>
     <string name="sort">排序</string>
     <string name="select_all">选择所有</string>
-    <string name="serve">启动服务器</string>
     <string name="download">下载</string>
     <string name="move">移动</string>
     <string name="rename">重命名</string>
@@ -46,7 +45,6 @@
     <string name="continue_statement">继续</string>
     <string name="worker_download_complete">下载完成</string>
     <string name="streaming_service_notification_title">串流服务</string>
-    <string name="streaming_service_notification_content">服务打开在端口 %1$d</string>
     <string name="streaming_service_notification_channel_description">串流服务通知</string>
     <string name="streaming_task_failed">无法流式传输文件</string>
     <string name="worker_upload_complete">上传完成</string>
@@ -158,10 +156,6 @@
     <string name="remote_name_hint">名称 (仅限 a–z, 0–9)</string>
     <string name="waiting_for_code">正在等待代码</string>
     <string name="open_browser">打开浏览器</string>
-    <string name="provider_ftp">FTP</string>
-    <string name="provider_http">HTTP</string>
-    <string name="serve_dlna">DLNA</string>
-    <string name="provider_webdav">Webdav</string>
     <string name="error_creating_remote">创建远端时出错</string>
     <string name="remote_creation_success">远端创建成功</string>
     <string name="next">下一步</string>
@@ -212,7 +206,6 @@
     <string name="app_shortcuts_max_toast">最多允许4个快捷方式</string>
     <string name="remote_not_found">找不到远端</string>
     <string name="add_to_home_screen">添加到桌面</string>
-    <string name="pick_a_protocol">选择协议</string>
     <string name="sync">同步</string>
     <string name="select_sync_direction">选择同步方向</string>
     <string name="nav_drawer_pinned_header">收藏</string>
@@ -228,15 +221,9 @@
     <string name="file_access_settings_icon_content_description">文件访问设置图标</string>
     <string name="hidden_remotes">隐藏远端</string>
     <string name="select_remotes_to_hide">选择要隐藏的远端</string>
-    <string name="allow_remote_access">允许从其他设备访问</string>
     <string name="refreshing_local_alias_remotes">正在刷新本地存储…</string>
     <string name="pref_enable_local_alias_title">刷新本地驱动器</string>
     <string name="pref_enable_local_alias_summary">启动时自动更新本地存储</string>
-    <string name="authentication">认证</string>
-    <string name="optional">可选</string>
-    <string name="serve_dialog_title">提供远端访问服务</string>
-    <string name="serve_dialog_remote_notice_enabled">当前目录将在本地网络上对电视和媒体播放器等设备可见。</string>
-    <string name="serve_dialog_remote_notice_disabled">网络上的其他设备将无法访问文件。</string>
     <string name="config_use_external_question">导入找到的配置?</string>
     <string name="config_import_external_explain">从 %1$s 自动导入</string>
     <string name="pref_header_file_access">文件访问</string>
@@ -247,10 +234,6 @@
     <string name="remote_properties_about_failed">未经授权或不支持</string>
     <string name="remote_properties_authorization">授权</string>
     <string name="remote_properties_authorize_tap">点击以续订</string>
-    <string-array name="serve_options" translatable="false">
-        <item>HTTP</item>
-        <item>WebDAV</item>
-    </string-array>
     <string-array name="sync_direction_options">
         <item>同步本地到远程</item>
         <item>同步远程到本地</item>

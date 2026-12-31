@@ -60,10 +60,6 @@ public class Rclone {
     private static final String TAG = "Rclone";
     public static final int SYNC_DIRECTION_LOCAL_TO_REMOTE = 1;
     public static final int SYNC_DIRECTION_REMOTE_TO_LOCAL = 2;
-    public static final int SERVE_PROTOCOL_HTTP = 1;
-    public static final int SERVE_PROTOCOL_WEBDAV = 2;
-    public static final int SERVE_PROTOCOL_FTP = 3;
-    public static final int SERVE_PROTOCOL_DLNA = 4;
 
     public static final String RCLONE_CONFIG_NAME_KEY = "rclone_remote_name";
     private static volatile Boolean isCompatible;
@@ -616,47 +612,19 @@ public class Rclone {
         }
     }
 
-    public Process serve(int protocol, int port, boolean allowRemoteAccess, @Nullable String user,
-                         @Nullable String password, @NonNull RemoteItem remote, @Nullable String servePath,
+    /**
+     * Serves a remote, or one file of it, over HTTP to this device only.
+     * The app uses it to play audio and video and to load thumbnails.
+     */
+    public Process serve(int port, @NonNull RemoteItem remote, @Nullable String servePath,
                          @Nullable String baseUrl) {
         String remoteName = remote.getName();
         String localRemotePath = (remote.isRemoteType(RemoteItem.LOCAL)) ? getLocalRemotePathPrefix(remote, context)  + "/" : "";
         String path = (servePath.compareTo("//" + remoteName) == 0) ? remoteName + ":" + localRemotePath : remoteName + ":" + localRemotePath + servePath;
-        String address;
-        String commandProtocol;
-
-        switch (protocol) {
-            case SERVE_PROTOCOL_HTTP:
-                commandProtocol = "http";
-                break;
-            case SERVE_PROTOCOL_FTP:
-                commandProtocol = "ftp";
-                break;
-            case SERVE_PROTOCOL_DLNA:
-                commandProtocol = "dlna";
-                break;
-            default:
-                commandProtocol = "webdav";
-        }
-
-        if (allowRemoteAccess) {
-            address = ":" + String.valueOf(port);
-        } else {
-            address = "127.0.0.1:" + String.valueOf(port);
-        }
+        String address = "127.0.0.1:" + String.valueOf(port);
 
         ArrayList<String> params = new ArrayList<>(Arrays.asList(
-                createCommandWithOptions("serve", commandProtocol, "--addr", address, path)));
-
-        if(null != user && user.length() > 0) {
-            params.add("--user");
-            params.add(user);
-        }
-
-        if(null != password && password.length() > 0) {
-            params.add("--pass");
-            params.add(password);
-        }
+                createCommandWithOptions("serve", "http", "--addr", address, path)));
 
         if(null != baseUrl && baseUrl.length() > 0) {
             params.add("--baseurl");
@@ -680,10 +648,6 @@ public class Rclone {
             // todo: guard callers against null result
             return null;
         }
-    }
-
-    public Process serve(int protocol, int port, boolean allowRemoteAccess, String user, String password, RemoteItem remote, String servePath) {
-        return serve(protocol, port, allowRemoteAccess, user, password, remote, servePath, null);
     }
 
     /**

@@ -13,7 +13,6 @@
     <string name="about">Info</string>
     <string name="sort">Sortieren</string>
     <string name="select_all">Alle auswählen</string>
-    <string name="serve">Server starten…</string>
     <string name="download">Herunterladen</string>
     <string name="move">Verschieben</string>
     <string name="rename">Umbenennen</string>
@@ -45,7 +44,6 @@
     <string name="continue_statement">Weiter</string>
     <string name="worker_download_complete">Download abgeschlossen</string>
     <string name="streaming_service_notification_title">Streaming-Dienst</string>
-    <string name="streaming_service_notification_content">Streaming-Server auf http://127.0.0.1:%1$d</string>
     <string name="streaming_service_notification_channel_description">Streaming-Dienst</string>
     <string name="streaming_task_failed">Laden der Datei fehlgeschlagen</string>
     <string name="worker_upload_complete">Upload abgeschlossen</string>
@@ -147,10 +145,6 @@
     <string name="remote_name_hint">Name (nur a-z, 0-9)</string>
     <string name="waiting_for_code">Warte auf Autorisierung</string>
     <string name="open_browser">Browser öffnen</string>
-    <string name="provider_ftp">FTP</string>
-    <string name="provider_http">HTTP</string>
-    <string name="serve_dlna">DLNA</string>
-    <string name="provider_webdav">WebDAV</string>
     <string name="error_creating_remote">Fehler beim Erstellen der Remote</string>
     <string name="remote_creation_success">Remote erfolgreich erstellt</string>
     <string name="next">Weiter</string>
@@ -201,7 +195,6 @@
     <string name="app_shortcuts_max_toast">Maximal 4 Verknüpfungen erlaubt</string>
     <string name="remote_not_found">Remote nicht gefunden</string>
     <string name="add_to_home_screen">Zum Startbildschirm hinzufügen</string>
-    <string name="pick_a_protocol">Protokoll auswählen</string>
     <string name="sync">Synchronisierung…</string>
     <string name="select_sync_direction">Sync-Richtung auswählen</string>
     <string name="nav_drawer_pinned_header">Angeheftet</string>
@@ -217,13 +210,9 @@
     <string name="file_access_settings_icon_content_description">Dateizugriff-Einstellungs-Symbol</string>
     <string name="hidden_remotes">Remote ausblenden</string>
     <string name="select_remotes_to_hide">Remote ausblenden</string>
-    <string name="allow_remote_access">Zugriff von anderen Geräten erlauben</string>
     <string name="refreshing_local_alias_remotes">Aktualisiere lokale Speicher…</string>
     <string name="pref_enable_local_alias_title">Speicher automatisch aktualisieren</string>
     <string name="pref_enable_local_alias_summary">Automatisch beim Starten der App lokal verfügbare Speicherorte aktualisieren</string>
-    <string name="authentication">Authentifizierung</string>
-    <string name="optional">Optional</string>
-    <string name="serve_dialog_title">Server für Remote starten</string>
     <string name="config_use_external_question">Gefundene Konfiguration importieren?</string>
     <string name="config_import_external_explain">Automatisch von %1$s importieren</string>
     <string name="pref_header_file_access">Dateizugriff</string>
@@ -248,8 +237,6 @@
     <string name="pref_open_all_files_setting_summary">EXPERIMENTELL: Funktioniert nur auf Android R (Android 11)</string>
     <string name="no_app_found_for_this_link">Keine App für diesen Link gefunden</string>
     <string name="documentsui_missing">Systemkomponente für Dateien (com.android.documentsui) fehlt</string>
-    <string name="serve_dialog_remote_notice_enabled">Der aktuelle Ordner wird im Netzwerk sichtbar (für TVs, Media Player)</string>
-    <string name="serve_dialog_remote_notice_disabled">Datein sind nur für andere Apps auf diesem Gerät sichtbar.</string>
     <string name="report_collection_title">Fehlerbericht</string>
     <string name="report_collection_collecting">Erfasse Daten für Fehlerbericht</string>
     <string name="report_collection_stop_collection">Erfassung beenden</string>
