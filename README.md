@@ -35,6 +35,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: remove the storage bridge ("SAF Client Preview") and its `safdav` module. It reached SD cards and USB drives through a WebDAV server inside the phone, was marked experimental and was off by default. The NanoHTTPD library goes with it.
 * 2026-12-31: remove "Serve". It offered a folder of a remote to other apps and other devices over HTTP, WebDAV, FTP or DLNA, and a single file to other apps over HTTP or WebDAV. Playing audio and video stays.
 * 2026-12-31: put a random secret into the address that audio and video are played from, new for every play. The address of the thumbnails already had one. Both get a free port from the system instead of a fixed one, and rclone no longer writes a log file for them.
+* 2026-12-31: check that a stream has started with Android's own HTTP client, and remove the OkHttp library. Only this check still used it.
 
 ## AB fork
 Personal fork with some newer patches merged.
