@@ -36,9 +36,13 @@ public class ThumbnailsLoadingService extends IntentService {
         }
 
         RemoteItem remote = intent.getParcelableExtra(REMOTE_ARG);
-        String hiddenPath = "/" + intent.getStringExtra(HIDDEN_PATH) + '/' + remote.getName();
-        int serverPort = intent.getIntExtra(SERVER_PORT, 29179);
-        FLog.d(TAG, "onHandleIntent: hiddenPath=%s", hiddenPath);
+        String secret = intent.getStringExtra(HIDDEN_PATH);
+        if (null == secret || secret.isEmpty()) {
+            FLog.e(TAG, "onHandleIntent: no secret, not starting");
+            return;
+        }
+        String hiddenPath = "/" + secret + '/' + remote.getName();
+        int serverPort = intent.getIntExtra(SERVER_PORT, 0);
         process = rclone.serve(serverPort, remote, "", hiddenPath);
         if (process != null) {
             try {

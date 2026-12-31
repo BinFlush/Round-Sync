@@ -34,6 +34,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -458,19 +459,19 @@ public class RemoteFolderPickerFragment extends Fragment implements   FileExplor
         byte[] values = new byte[16];
         random.nextBytes(values);
         thumbnailServerAuth = Base64.encodeToString(values, Base64.NO_PADDING | Base64.NO_WRAP | Base64.URL_SAFE);
-        thumbnailServerPort = allocatePort(29179, true);
+        thumbnailServerPort = allocatePort();
     }
 
-    private static int allocatePort(int port, boolean allocateFallback) {
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
+    /**
+     * Asks the system for a port that is free on 127.0.0.1.
+     */
+    private static int allocatePort() {
+        try (ServerSocket serverSocket = new ServerSocket(0, 1, InetAddress.getByAddress(new byte[]{127, 0, 0, 1}))) {
             serverSocket.setReuseAddress(true);
             return serverSocket.getLocalPort();
         } catch (IOException e) {
-            if (allocateFallback) {
-                return allocatePort(0, false);
-            }
+            throw new IllegalStateException("No port available", e);
         }
-        throw new IllegalStateException("No port available");
     }
 
     private void searchClicked() {

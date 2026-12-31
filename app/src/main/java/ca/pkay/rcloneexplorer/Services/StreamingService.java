@@ -24,6 +24,7 @@ public class StreamingService extends IntentService {
     public static final String SERVE_PATH_ARG = "ca.pkay.rcexplorer.streaming_service.arg1";
     public static final String REMOTE_ARG = "ca.pkay.rcexplorer.streaming_service.arg2";
     public static final String SERVE_PORT = "ca.pkay.rcexplorer.streaming_service.arg4";
+    public static final String HIDDEN_PATH = "ca.pkay.rcexplorer.streaming_service.hidden_path";
     private final String CHANNEL_ID = "ca.pkay.rcexplorer.streaming_channel";
     private final String CHANNEL_NAME = "Streaming service";
     private final int PERSISTENT_NOTIFICATION_ID = 179;
@@ -51,7 +52,12 @@ public class StreamingService extends IntentService {
         }
         final String servePath = intent.getStringExtra(SERVE_PATH_ARG);
         final RemoteItem remote = intent.getParcelableExtra(REMOTE_ARG);
-        final int port = intent.getIntExtra(SERVE_PORT, 8080);
+        final int port = intent.getIntExtra(SERVE_PORT, 0);
+        final String secret = intent.getStringExtra(HIDDEN_PATH);
+        if (null == secret || secret.isEmpty()) {
+            FLog.e(TAG, "onHandleIntent: no secret, not starting");
+            return;
+        }
 
         int flags = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -72,7 +78,7 @@ public class StreamingService extends IntentService {
 
         startForeground(PERSISTENT_NOTIFICATION_ID, builder.build());
 
-        runningProcess = rclone.serve(port, remote, servePath, null);
+        runningProcess = rclone.serve(port, remote, servePath, "/" + secret);
 
         if (runningProcess != null) {
             try {

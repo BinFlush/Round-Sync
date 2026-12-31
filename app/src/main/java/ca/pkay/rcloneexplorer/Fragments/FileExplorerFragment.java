@@ -55,6 +55,7 @@ import com.leinardi.android.speeddial.SpeedDialView;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -694,23 +695,27 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     }
 
     private void initializeThumbnailParams() {
+        thumbnailServerAuth = newSecret();
+        thumbnailServerPort = allocatePort();
+    }
+
+    private static String newSecret() {
         SecureRandom random = new SecureRandom();
         byte[] values = new byte[16];
         random.nextBytes(values);
-        thumbnailServerAuth = Base64.encodeToString(values, Base64.NO_PADDING | Base64.NO_WRAP | Base64.URL_SAFE);
-        thumbnailServerPort = allocatePort(29179, true);
+        return Base64.encodeToString(values, Base64.NO_PADDING | Base64.NO_WRAP | Base64.URL_SAFE);
     }
 
-    private static int allocatePort(int port, boolean allocateFallback) {
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
+    /**
+     * Asks the system for a port that is free on 127.0.0.1.
+     */
+    private static int allocatePort() {
+        try (ServerSocket serverSocket = new ServerSocket(0, 1, InetAddress.getByAddress(new byte[]{127, 0, 0, 1}))) {
             serverSocket.setReuseAddress(true);
             return serverSocket.getLocalPort();
         } catch (IOException e) {
-            if (allocateFallback) {
-                return allocatePort(0, false);
-            }
+            throw new IllegalStateException("No port available", e);
         }
-        throw new IllegalStateException("No port available");
     }
 
     private void searchClicked() {
@@ -1843,17 +1848,22 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                 return false;
             }
             fileItem = fileItems[0];
-            int port = allocatePort(8080, true);
+            int port = allocatePort();
+            // A new secret for every stream. The server gives out the file
+            // only at addresses that start with it.
+            String secret = newSecret();
             serveIntent = new Intent(context, StreamingService.class);
             serveIntent.putExtra(StreamingService.SERVE_PATH_ARG, fileItem.getPath());
             serveIntent.putExtra(StreamingService.REMOTE_ARG, remote);
             serveIntent.putExtra(StreamingService.SERVE_PORT, port);
+            serveIntent.putExtra(StreamingService.HIDDEN_PATH, secret);
             // GH-87: Release old stream
             context.stopService(new Intent(context, StreamingService.class));
             tryStartService(context, serveIntent);
 
             Uri uri = Uri.parse("http://127.0.0.1:" + port)
                     .buildUpon()
+                    .appendPath(secret)
                     .appendPath(fileItem.getName())
                     .build();
 
@@ -1884,7 +1894,7 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             while (waitTime > 0) {
                 long waitStart = System.nanoTime();
                 try {
-                    FLog.v(TAG, "doInBackground: HEAD %s", uri.toString());
+                    FLog.v(TAG, "doInBackground: HEAD request to the stream");
                     Response response = client.newCall(request).execute();
                     code = response.code();
 
