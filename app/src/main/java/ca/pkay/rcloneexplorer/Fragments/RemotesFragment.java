@@ -9,7 +9,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -146,15 +145,6 @@ public class RemotesFragment extends Fragment implements RemotesRecyclerViewAdap
             Button btn = view.findViewById(R.id.empty_state_btn);
             btn.setVisibility(View.GONE);
             TextView textView = view.findViewById(R.id.empty_state_message);
-            String[] abis = Build.SUPPORTED_ABIS;
-            if (abis.length >= 2 && (abis[0].equals("arm64-v8a") || abis[0].equals("x86") || abis[0].equals("x86_64"))) {
-                for (int i = 1; i < abis.length; i++) {
-                    if (abis[i].equals("armeabi-v7a") || abis[i].equals("armeabi")) {
-                        textView.setText(R.string.abi_not_supported_arm_downgrade);
-                        return view;
-                    }
-                }
-            }
             textView.setText(R.string.abi_not_supported);
             return view;
         }
