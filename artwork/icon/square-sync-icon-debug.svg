@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="432" height="432">
+  <title>Square Sync debug icon, circle</title>
+  <circle cx="54" cy="54" r="36" fill="#12505B"/>
+  <path d="M33,42 L33,41 A8,8 0 0 1 41,33 L67,33 A8,8 0 0 1 75,41 L75,67 A8,8 0 0 1 67,75 L41,75 A8,8 0 0 1 33,67 L33,61 A7,7 0 0 1 40,54 L59,54 M51,61.5 L59,54 L51,46.5" fill="none" stroke="#F3EEE4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64.5" cy="64.5" r="4" fill="#F5B041"/>
+</svg>

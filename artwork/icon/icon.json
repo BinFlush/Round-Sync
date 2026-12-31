@@ -1,0 +1,24 @@
+{
+  "name": "Square Sync",
+  "colours": {
+    "background": "#12505B",
+    "mark": "#F3EEE4",
+    "debug_dot": "#F5B041"
+  },
+  "mark": {
+    "half_side": 21,
+    "corner_radius": 8,
+    "bend_radius": 7,
+    "tail": 1,
+    "tip_past_centre": 5,
+    "head_length": 8,
+    "head_half_width": 7.5,
+    "stroke": 5
+  },
+  "debug_dot": {
+    "x": 64.5,
+    "y": 64.5,
+    "radius": 4
+  },
+  "store_icon_shape": "square"
+}
