@@ -107,8 +107,8 @@ Made on 2026-12-31.
 ## Not done here
 
 - Nothing but artwork changes. `archivesBaseName`, the fastlane title and
-  descriptions, the README badges and links, and the contact in `SECURITY.md`
-  still name Round Sync or its maintainers.
+  descriptions, and the README badges and links still name Round Sync or its
+  maintainers.
 - The feature graphic and the four screenshots under `fastlane/` are
   untouched. They are inherited, and they do not show the app's name.
 - Notifications: `Services/TriggerService.java` uses

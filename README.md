@@ -30,6 +30,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: remove the intro's Community slide. It offered "anonymous bug reporting", which this app does not have, and pointed to the original author's privacy page.
 * 2026-12-31: use the app's own name, id and repository in its texts. They said Round Sync, named the log folder by the original's id and led to the original's repository. The hint that sent unsupported phones to the original's release page is removed.
 * 2026-12-31: replace the launcher icon, the drawer mark and the store icon with new artwork for the name Square Sync. Round Sync asks forks to use a different app icon, and the old files still showed its letters and its arrow. The source and the script that makes the files are in `artwork/icon/`.
+* 2026-12-31: ask for security reports through this repository's private reporting on GitHub, and state the signing certificate's fingerprint. `SECURITY.md` named the original author's mail address for reports.
 
 ## AB fork
 Personal fork with some newer patches merged.

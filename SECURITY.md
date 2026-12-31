@@ -1,12 +1,21 @@
 # Security Policy
 
-Please contact us directly about security issues: security@felixnuesse.de. Please give appropriate time to respond.
+Please report security issues in Square Sync, the app built from this repository, privately on GitHub: open this repository's "Security and quality" tab and click "Report a vulnerability". Please give appropriate time to respond.
 
 This is a community project without 24/7 operations or formal security review. While we try to make the app as secure as possible, we cannot offer any guarantees. Do not rely on the encryption for your safety.
 
 ## Supported Versions
 
 We only support the latest release version. Of course, we still like to hear about vulnerabilities in pre-release versions and older still-in-use versions.
+
+## Signing certificate
+
+The app files made by the "Release" workflow are signed with this certificate:
+
+- DN: `CN=BinFlush`
+- SHA-256: `c0017fa2536be72cae4af11e97c0d7e0946442bb06be311b2b9e27b616d3f868`
+
+`apksigner verify --print-certs` shows both for a signed file.
 
 ## Security Model
 Since the app is a file browser with the keys to your cloud storage as well as local storage, we consider anything a security issue that...
