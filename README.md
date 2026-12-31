@@ -24,6 +24,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: pin the build's two remaining steps to commit hashes, at their current versions. The workflows named them by tag, such as `actions/checkout@v4`, and a tag can be moved to other code.
 * 2026-12-31: state the workflows' rights to the repository: read only. The checkout no longer leaves the access token on disk for the later steps.
 * 2026-12-31: check the Gradle download against its published checksum. It was downloaded unchecked.
+* 2026-12-31: leave the release build unsigned. `app/build.gradle` set it to be signed inside the build, with a keystore file that is not in the repository. A separate step can now sign the finished file, so a key is never where the build's code runs.
 
 ## AB fork
 Personal fork with some newer patches merged.

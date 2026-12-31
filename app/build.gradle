@@ -3,14 +3,6 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlinx-serialization'
 
 android {
-    signingConfigs {
-        release {
-            keyAlias 'fdroid'
-            storeFile file('.config/android/roundsync.keystore')
-            storePassword project.properties['storePassword'] ?: ''
-            keyPassword project.properties['keyPassword'] ?: ''
-        }
-    }
     ndkVersion project.properties['de.felixnuesse.extract.ndkVersion']
     defaultConfig {
         generatedDensities = []
@@ -54,7 +46,6 @@ android {
                     appIcon: "@mipmap/ic_launcher",
                     appIconRound: "@mipmap/ic_launcher_round"
             ]
-            signingConfig signingConfigs.release
         }
     }
 
