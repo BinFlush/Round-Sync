@@ -73,7 +73,6 @@ import ca.pkay.rcloneexplorer.Dialogs.InputDialog;
 import ca.pkay.rcloneexplorer.Dialogs.LinkDialog;
 import ca.pkay.rcloneexplorer.Dialogs.LoadingDialog;
 import ca.pkay.rcloneexplorer.Dialogs.OpenAsDialog;
-import ca.pkay.rcloneexplorer.Dialogs.ServeDialog;
 import ca.pkay.rcloneexplorer.Dialogs.SortDialog;
 import ca.pkay.rcloneexplorer.FileComparators;
 import ca.pkay.rcloneexplorer.FilePicker;
@@ -107,8 +106,7 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                                                                 OpenAsDialog.OnClickListener,
                                                                 InputDialog.OnPositive,
                                                                 GoToDialog.Callbacks,
-                                                                SortDialog.OnClickListener,
-                                                                ServeDialog.Callback {
+                                                                SortDialog.OnClickListener {
 
     public static final int STREAMING_INTENT_RESULT = 468;
     private static final String TAG = "FileExplorerFragment";
@@ -155,7 +153,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     private MenuItem menuSelectAll;
     private MenuItem menuGoTo;
     private MenuItem menuLink;
-    private MenuItem menuHttpServe;
     private MenuItem menuEmptyTrash;
     private Boolean isDarkTheme;
     private Boolean isSearchMode;
@@ -585,7 +582,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         menuSelectAll = menu.findItem(R.id.action_select_all);
         menuGoTo = menu.findItem(R.id.action_go_to);
         menuLink = menu.findItem(R.id.action_link);
-        menuHttpServe = menu.findItem(R.id.action_serve);
         menuEmptyTrash = menu.findItem(R.id.action_empty_trash);
 
         if (!remote.hasTrashCan()) {
@@ -607,11 +603,10 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     }
 
     private void setOptionsMenuVisibility(boolean setVisible) {
-        if (menuSelectAll == null || menuGoTo == null || menuLink == null || menuHttpServe == null || menuEmptyTrash == null) {
+        if (menuSelectAll == null || menuGoTo == null || menuLink == null || menuEmptyTrash == null) {
             return;
         }
 
-        menuHttpServe.setVisible(setVisible);
         if (!setVisible && isInMoveMode) {
             menuSelectAll.setVisible(false);
         } else {
@@ -639,9 +634,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             case R.id.action_select_all:
                 recyclerViewAdapter.toggleSelectAll();
                 return true;
-            case R.id.action_serve:
-                serve();
-                return true;
             case R.id.action_empty_trash:
                 emptyTrash();
                 return true;
@@ -666,44 +658,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             default:
                     return super.onOptionsItemSelected(item);
         }
-    }
-
-    private void serve() {
-        ServeDialog serveDialog = new ServeDialog();
-        serveDialog.show(getChildFragmentManager(), "serve dialog");
-    }
-
-    // serve callback
-    @Override
-    public void onServeOptionsSelected(int protocol, boolean allowRemoteAccess, String user, String password) {
-        // GH-87: Release old stream
-        context.stopService(new Intent(context, StreamingService.class));
-
-        Intent intent = new Intent(getContext(), StreamingService.class);
-        intent.putExtra(StreamingService.SERVE_PATH_ARG, directoryObject.getCurrentPath());
-        intent.putExtra(StreamingService.REMOTE_ARG, remote);
-        intent.putExtra(StreamingService.SHOW_NOTIFICATION_TEXT, true);
-        intent.putExtra(StreamingService.ALLOW_REMOTE_ACCESS, allowRemoteAccess);
-        intent.putExtra(StreamingService.AUTHENTICATION_USERNAME, user);
-        intent.putExtra(StreamingService.AUTHENTICATION_PASSWORD, password);
-
-        switch (protocol) {
-            case Rclone.SERVE_PROTOCOL_HTTP: // HTTP
-                intent.putExtra(StreamingService.SERVE_PROTOCOL, StreamingService.SERVE_HTTP);
-                break;
-            case Rclone.SERVE_PROTOCOL_FTP: // FTP
-                intent.putExtra(StreamingService.SERVE_PROTOCOL, StreamingService.SERVE_FTP);
-                break;
-            case Rclone.SERVE_PROTOCOL_DLNA: // DLNA
-                intent.putExtra(StreamingService.SERVE_PROTOCOL, StreamingService.SERVE_DLNA);
-                break;
-            case Rclone.SERVE_PROTOCOL_WEBDAV: // Webdav
-                intent.putExtra(StreamingService.SERVE_PROTOCOL, StreamingService.SERVE_WEBDAV);
-                break;
-            default:
-                return;
-        }
-        tryStartService(context, intent);
     }
 
     private void emptyTrash() {
@@ -1278,34 +1232,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                     break;
                 case R.id.action_open_as:
                     showOpenAsDialog(fileItem);
-                    break;
-                case R.id.action_serve:
-                    String[] serveOptions = getResources().getStringArray(R.array.serve_options);
-                    AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                    builder.setItems(serveOptions, (dialog, which) -> {
-                        Intent intent = new Intent(getContext(), StreamingService.class);
-                        switch (which) {
-                            case 0: // HTTP
-                                intent.putExtra(StreamingService.SERVE_PATH_ARG, fileItem.getPath());
-                                intent.putExtra(StreamingService.REMOTE_ARG, remote);
-                                intent.putExtra(StreamingService.SERVE_PROTOCOL, StreamingService.SERVE_HTTP);
-                                intent.putExtra(StreamingService.SHOW_NOTIFICATION_TEXT, true);
-                                break;
-                            case 1: // Webdav
-                                intent.putExtra(StreamingService.SERVE_PATH_ARG, fileItem.getPath());
-                                intent.putExtra(StreamingService.REMOTE_ARG, remote);
-                                intent.putExtra(StreamingService.SERVE_PROTOCOL, StreamingService.SERVE_WEBDAV);
-                                intent.putExtra(StreamingService.SHOW_NOTIFICATION_TEXT, true);
-                                break;
-                            default:
-                                return;
-                        }
-                        // GH-87: Release old server
-                        context.stopService(new Intent(context, StreamingService.class));
-                        tryStartService(context, intent);
-                    });
-                    builder.setTitle(R.string.pick_a_protocol);
-                    builder.show();
                     break;
                 case R.id.action_download:
                     downloadList = new ArrayList<>();
@@ -1921,7 +1847,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             serveIntent = new Intent(context, StreamingService.class);
             serveIntent.putExtra(StreamingService.SERVE_PATH_ARG, fileItem.getPath());
             serveIntent.putExtra(StreamingService.REMOTE_ARG, remote);
-            serveIntent.putExtra(StreamingService.SHOW_NOTIFICATION_TEXT, false);
             serveIntent.putExtra(StreamingService.SERVE_PORT, port);
             // GH-87: Release old stream
             context.stopService(new Intent(context, StreamingService.class));

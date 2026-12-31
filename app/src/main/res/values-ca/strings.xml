@@ -13,7 +13,6 @@
     <string name="about">Quant a</string>
     <string name="sort">Ordena</string>
     <string name="select_all">Selecciona-ho tot</string>
-    <string name="serve">Serveix…</string>
     <string name="download">Descarrega</string>
     <string name="move">Mou</string>
     <string name="rename">Canvia el nom</string>
@@ -46,7 +45,6 @@
     <string name="continue_statement">Continua</string>
     <string name="worker_download_complete">Descàrrega completa</string>
     <string name="streaming_service_notification_title">Servei d\'estríming</string>
-    <string name="streaming_service_notification_content">Servint a http://127.0.0.1:%1$d</string>
     <string name="streaming_service_notification_channel_description">Servei d\'estríming</string>
     <string name="streaming_task_failed">No es pot fer l\'estríming del fitxer</string>
     <string name="worker_upload_complete">Pujada completa</string>
@@ -162,10 +160,6 @@
     <string name="remote_name_hint">Nom (només a–z, 0-9)</string>
     <string name="waiting_for_code">Esperant el codi</string>
     <string name="open_browser">Obre el navegador</string>
-    <string name="provider_ftp">FTP</string>
-    <string name="provider_http">HTTP</string>
-    <string name="serve_dlna">DLNA</string>
-    <string name="provider_webdav">Webdav</string>
     <string name="error_creating_remote">Error en crear el remot</string>
     <string name="remote_creation_success">Remot creat correctament</string>
     <string name="next">Següent</string>
@@ -222,7 +216,6 @@
     <string name="app_shortcuts_max_toast">Es permet un màxim de 4 dreceres</string>
     <string name="remote_not_found">No s\'ha trobat el remot</string>
     <string name="add_to_home_screen">Afegeix a la pantalla d\'inci</string>
-    <string name="pick_a_protocol">Tria un protocol</string>
     <string name="sync">Sincronitza…</string>
     <string name="select_sync_direction">Tria el sentit de la sincronització</string>
     <string name="nav_drawer_pinned_header">Fixat</string>
@@ -238,15 +231,9 @@
     <string name="file_access_settings_icon_content_description">Icona dels paràmetres d\'Accés als fitxers</string>
     <string name="hidden_remotes">Amaga els remots</string>
     <string name="select_remotes_to_hide">Tria els remots que vols amagar</string>
-    <string name="allow_remote_access">Permet l\'accés des d\'altres dispositius</string>
     <string name="refreshing_local_alias_remotes">Actualitzant els àlies locals dels remots…</string>
     <string name="pref_enable_local_alias_title">Actualitza les unitats locals</string>
     <string name="pref_enable_local_alias_summary">Actualitza automàticament l\'emmagatzematge local en iniciar</string>
-    <string name="authentication">Autenticació</string>
-    <string name="optional">Opcional</string>
-    <string name="serve_dialog_title">Serveix a un remot</string>
-    <string name="serve_dialog_remote_notice_enabled">El directori actual es veurà a través de la xarxa local en dispositius com la TV i els reproductors multimèdia.</string>
-    <string name="serve_dialog_remote_notice_disabled">No es podrà accedir als fitxers en altres dispositius a través de la xarxa local.</string>
     <string name="config_use_external_question">Importo la configuració que he trobat?</string>
     <string name="config_import_external_explain">Importa automàticament des de %1$s</string>
     <string name="pref_header_file_access">Accés als fitxers</string>

@@ -33,6 +33,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: ask for security reports through this repository's private reporting on GitHub, and state the signing certificate's fingerprint. `SECURITY.md` named the original author's mail address for reports.
 * 2026-12-31: remove the content provider and the rclone control server behind it. It let other apps work with remotes through Android's file picker, was marked experimental and was off by default. The Jackson and android-retrofuture libraries go with it.
 * 2026-12-31: remove the storage bridge ("SAF Client Preview") and its `safdav` module. It reached SD cards and USB drives through a WebDAV server inside the phone, was marked experimental and was off by default. The NanoHTTPD library goes with it.
+* 2026-12-31: remove "Serve". It offered a folder of a remote to other apps and other devices over HTTP, WebDAV, FTP or DLNA, and a single file to other apps over HTTP or WebDAV. Playing audio and video stays.
 
 ## AB fork
 Personal fork with some newer patches merged.
@@ -66,7 +67,7 @@ Personal fork with some newer patches merged.
 |                                             Use your cloud storage like a local folder.                                             |                                         Keep your files private on any cloud provider with crypt remotes.                                          |                                  Don't give up features or comfort just because it runs on a phone.                                   |
 
 - **File Management** (list, view, download, upload, move, rename, delete files and folders)
-- **Streaming** (Stream media files, serve files and directories over FTP, HTTP, WebDAV or DLNA)
+- **Streaming** (Stream media files)
 - **Integration** (Access local storage devices and share files with the application to store them on a remote)
 - **Many cloud storage providers** (all via rclone config import, some without ui-setup)
 - **Material 3 Design** (Dark theme)
