@@ -106,7 +106,11 @@ public class Rclone {
     }
 
     private String[] createCommandWithOptions(ArrayList<String> args) {
-        boolean loggingEnabled = PreferenceManager
+        return createCommandWithOptions(args, true);
+    }
+
+    private String[] createCommandWithOptions(ArrayList<String> args, boolean verboseWhenLogging) {
+        boolean loggingEnabled = verboseWhenLogging && PreferenceManager
                 .getDefaultSharedPreferences(context)
                 .getBoolean(context.getString(R.string.pref_key_logs), false);
         ArrayList<String> command = new ArrayList<>();
@@ -615,32 +619,33 @@ public class Rclone {
     /**
      * Serves a remote, or one file of it, over HTTP to this device only.
      * The app uses it to play audio and video and to load thumbnails.
+     *
+     * @param hiddenPath the path that every address of the server starts
+     *                   with, such as "/secret". It holds a secret, and the
+     *                   server gives out nothing outside it.
+     * @return the running rclone, or null if it was not started
      */
+    @Nullable
     public Process serve(int port, @NonNull RemoteItem remote, @Nullable String servePath,
-                         @Nullable String baseUrl) {
+                         @Nullable String hiddenPath) {
+        if (null == hiddenPath || hiddenPath.replace("/", "").isEmpty()) {
+            // rclone would serve from the root, to every address
+            FLog.e(TAG, "serve: no hidden path, not starting");
+            return null;
+        }
         String remoteName = remote.getName();
         String localRemotePath = (remote.isRemoteType(RemoteItem.LOCAL)) ? getLocalRemotePathPrefix(remote, context)  + "/" : "";
         String path = (servePath.compareTo("//" + remoteName) == 0) ? remoteName + ":" + localRemotePath : remoteName + ":" + localRemotePath + servePath;
         String address = "127.0.0.1:" + String.valueOf(port);
 
+        // rclone prints its whole command line in verbose mode, and the
+        // hidden path is part of it. This server logs errors only (-q),
+        // also when logging is switched on, and has no log file.
         ArrayList<String> params = new ArrayList<>(Arrays.asList(
-                createCommandWithOptions("serve", "http", "--addr", address, path)));
-
-        if(null != baseUrl && baseUrl.length() > 0) {
-            params.add("--baseurl");
-            params.add(baseUrl);
-        }
-
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean isLoggingEnabled = sharedPreferences.getBoolean(context.getString(R.string.pref_key_logs), false);
-        if (isLoggingEnabled) {
-            File serveLog = new File(context.getExternalFilesDir("logs"), "serve.log");
-            params.add("--log-file");
-            params.add(serveLog.getAbsolutePath());
-        }
+                "serve", "http", "--addr", address, path, "--baseurl", hiddenPath, "-q"));
 
         String[] env = getRcloneEnv();
-        String[] command = params.toArray(new String[0]);
+        String[] command = createCommandWithOptions(params, false);
         try {
             return getRuntimeProcess(command, env);
         } catch (IOException e) {

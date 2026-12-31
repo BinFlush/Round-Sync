@@ -34,6 +34,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: remove the content provider and the rclone control server behind it. It let other apps work with remotes through Android's file picker, was marked experimental and was off by default. The Jackson and android-retrofuture libraries go with it.
 * 2026-12-31: remove the storage bridge ("SAF Client Preview") and its `safdav` module. It reached SD cards and USB drives through a WebDAV server inside the phone, was marked experimental and was off by default. The NanoHTTPD library goes with it.
 * 2026-12-31: remove "Serve". It offered a folder of a remote to other apps and other devices over HTTP, WebDAV, FTP or DLNA, and a single file to other apps over HTTP or WebDAV. Playing audio and video stays.
+* 2026-12-31: put a random secret into the address that audio and video are played from, new for every play. The address of the thumbnails already had one. Both get a free port from the system instead of a fixed one, and rclone no longer writes a log file for them.
 
 ## AB fork
 Personal fork with some newer patches merged.
