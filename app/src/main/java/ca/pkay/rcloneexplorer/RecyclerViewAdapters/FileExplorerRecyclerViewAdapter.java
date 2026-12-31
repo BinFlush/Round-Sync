@@ -2,7 +2,6 @@ package ca.pkay.rcloneexplorer.RecyclerViewAdapters;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.net.Uri;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,13 +27,9 @@ import java.util.List;
 import ca.pkay.rcloneexplorer.Items.FileItem;
 import ca.pkay.rcloneexplorer.Items.RemoteItem;
 import ca.pkay.rcloneexplorer.R;
-import ca.pkay.rcloneexplorer.util.FLog;
-import io.github.x0b.safdav.SafAccessProvider;
-import io.github.x0b.safdav.file.FileAccessError;
 
 public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileExplorerRecyclerViewAdapter.ViewHolder> {
 
-    private static final String TAG = "FileExplorerRVA";
     private List<FileItem> files;
     private View emptyView;
     private View noSearchResultsView;
@@ -104,27 +99,22 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
 
         if (showThumbnails && !item.isDir()) {
             String server = "http://127.0.0.1:29179/";
-            boolean localLoad = item.getRemote().getType() == RemoteItem.SAFW;
             String mimeType = item.getMimeType();
             if ((mimeType.startsWith("image/") || mimeType.startsWith("video/")) && item.getSize() <= sizeLimit) {
                 RequestOptions glideOption = new RequestOptions()
                         .centerCrop()
                         .diskCacheStrategy(DiskCacheStrategy.ALL)
                         .placeholder(R.drawable.ic_file);
-                if(localLoad) {
-                    bindSafFile(holder, item, glideOption);
-                } else {
-                    String[] serverParams = listener.getThumbnailServerParams();
-                    String hiddenPath = serverParams[0];
-                    int serverPort = Integer.parseInt(serverParams[1]);
-                    String url = "http://127.0.0.1:" + serverPort + "/" + hiddenPath + '/' + item.getPath();
-                    Glide
-                            .with(context)
-                            .load(new PersistentGlideUrl(url))
-                            .apply(glideOption)
-                            .thumbnail(0.1f)
-                            .into(holder.fileIcon);
-                }
+                String[] serverParams = listener.getThumbnailServerParams();
+                String hiddenPath = serverParams[0];
+                int serverPort = Integer.parseInt(serverParams[1]);
+                String url = "http://127.0.0.1:" + serverPort + "/" + hiddenPath + '/' + item.getPath();
+                Glide
+                        .with(context)
+                        .load(new PersistentGlideUrl(url))
+                        .apply(glideOption)
+                        .thumbnail(0.1f)
+                        .into(holder.fileIcon);
 
             } else {
                 holder.fileIcon.setImageResource(R.drawable.ic_file);
@@ -198,21 +188,6 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
                 onLongClickAction(item, holder);
             }
         });
-    }
-
-    private void bindSafFile(@NonNull ViewHolder holder, FileItem item, RequestOptions glideOption) {
-        try {
-            Uri contentUri = SafAccessProvider.getDirectServer(context).getDocumentUri('/'+ item.getPath());
-            Glide
-                    .with(context)
-                    .load(contentUri)
-                    .apply(glideOption)
-                    .thumbnail(0.1f)
-                    .into(holder.fileIcon);
-        } catch (FileAccessError e) {
-            FLog.e(TAG, "onBindViewHolder: SAF error", e);
-            holder.fileIcon.setImageResource(R.drawable.ic_file);
-        }
     }
 
     private static class PersistentGlideUrl extends GlideUrl {

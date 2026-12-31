@@ -227,15 +227,6 @@
     <string name="config_use_external_question">Gefundene Konfiguration importieren?</string>
     <string name="config_import_external_explain">Automatisch von %1$s importieren</string>
     <string name="pref_header_file_access">Dateizugriff</string>
-    <string name="pref_saf_enable">SAF-Client-Vorschau aktivieren</string>
-    <string name="pref_saf_summary">EXPERIMENTELL: Zugriff auf SD-Karten und andere Speichergeräte</string>
-    <string name="pref_saf_add_permission">Speicher hinzufügen</string>
-    <string name="pref_saf_permission_label_primary">Interner Speicher (%1$s)</string>
-    <string name="pref_saf_permission_label_external">Externer Speicher (%1$s)</string>
-    <string name="saf_uri_permission_added">Speicherort hinzugefügt</string>
-    <string name="saf_uri_permission_cancelled">Hinzufügen abgebrochen</string>
-    <string name="saf_uri_permission_error">Ungültige Berechtigung - Zugriff auf Speicher nicht möglich</string>
-    <string name="saf_uri_permission_already_added">Speicher oder Unterordner wurde bereits hinzugefügt</string>
     <string name="remote_properties_remote_name">Remote-Name</string>
     <string name="remote_properties_storage_usage">Speicherbelegung</string>
     <string name="remote_properties_storage_stats">%1$s / %2$s belegt (%3$s frei)</string>

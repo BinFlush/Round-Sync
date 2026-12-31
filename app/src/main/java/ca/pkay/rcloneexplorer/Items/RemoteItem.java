@@ -14,15 +14,8 @@ import java.util.Objects;
 import java.util.Set;
 
 import ca.pkay.rcloneexplorer.R;
-import io.github.x0b.safdav.file.SafConstants;
 
 public class RemoteItem implements Comparable<RemoteItem>, Parcelable {
-
-    /**
-     * A remote of type SAFW, a virtual WebDAV remote made backed by Storage
-     * Access Framework (SAF).
-     */
-    public static final int SAFW = -10;
 
     // All recognized remote types. Must correspond to the numbering when
     // running rclone config (for remotes that can only be configured
@@ -157,7 +150,7 @@ public class RemoteItem implements Comparable<RemoteItem>, Parcelable {
     }
 
     public boolean hasLinkSupport(){
-        if (isRemoteType(CRYPT, LOCAL, SAFW) || isPathAlias) {
+        if (isRemoteType(CRYPT, LOCAL) || isPathAlias) {
             return false;
         }
         return true;
@@ -165,7 +158,7 @@ public class RemoteItem implements Comparable<RemoteItem>, Parcelable {
 
     // TODO: check callers once destination sync is added
     public boolean hasSyncSupport() {
-        if (isRemoteType(LOCAL, SAFW) || isPathAlias) {
+        if (isRemoteType(LOCAL) || isPathAlias) {
             return false;
         }
         return true;
@@ -281,8 +274,6 @@ public class RemoteItem implements Comparable<RemoteItem>, Parcelable {
     @Deprecated
     private int getTypeFromString(String type) {
         switch (type) {
-            case SafConstants.SAF_REMOTE_NAME:
-                return SAFW;
             case "alias":
                 return ALIAS;
             case "amazon cloud drive":
@@ -363,8 +354,6 @@ public class RemoteItem implements Comparable<RemoteItem>, Parcelable {
             return R.drawable.ic_lock_black;
         } else {
             switch (type) {
-                case RemoteItem.SAFW:
-                    return R.drawable.ic_tablet_cellphone;
                 case RemoteItem.AMAZON_DRIVE:
                     return R.drawable.ic_amazon;
                 case RemoteItem.AZUREBLOB:

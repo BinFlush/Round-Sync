@@ -731,10 +731,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     }
 
     private void startThumbnailService() {
-        if(RemoteItem.SAFW == remote.getType()){
-            // safdav also serves files for thumbnails
-            return;
-        }
         Intent serveIntent = new Intent(getContext(), ThumbnailsLoadingService.class);
         serveIntent.putExtra(ThumbnailsLoadingService.REMOTE_ARG, remote);
         serveIntent.putExtra(ThumbnailsLoadingService.HIDDEN_PATH, thumbnailServerAuth);
@@ -1350,7 +1346,7 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         if (!remote.hasLinkSupport()) {
             popupMenu.getMenu().findItem(R.id.action_link).setVisible(false);
         }
-        if (remote.isRemoteType(RemoteItem.LOCAL, RemoteItem.SAFW) || remote.isPathAlias()) {
+        if (remote.isRemoteType(RemoteItem.LOCAL) || remote.isPathAlias()) {
             // TODO: replace with .setTitle(copy) once destination copy is added
             popupMenu.getMenu().findItem(R.id.action_download).setVisible(false);
         }

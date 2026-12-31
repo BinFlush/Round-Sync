@@ -2,11 +2,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <SwitchPreference
         android:defaultValue="false"
-        android:key="@string/pref_key_enable_saf"
-        android:title="@string/pref_saf_enable"
-        app:summary="@string/pref_saf_summary" />
-    <SwitchPreference
-        android:defaultValue="false"
         android:key="@string/pref_key_refresh_local_aliases"
         android:title="@string/pref_enable_local_alias_title"
         app:summary="@string/pref_enable_local_alias_summary" />

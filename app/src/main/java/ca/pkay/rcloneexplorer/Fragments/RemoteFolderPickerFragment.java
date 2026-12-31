@@ -445,10 +445,6 @@ public class RemoteFolderPickerFragment extends Fragment implements   FileExplor
     }
 
     private void startThumbnailService() {
-        if(RemoteItem.SAFW == remote.getType()){
-            // safdav also serves files for thumbnails
-            return;
-        }
         Intent serveIntent = new Intent(getContext(), ThumbnailsLoadingService.class);
         serveIntent.putExtra(ThumbnailsLoadingService.REMOTE_ARG, remote);
         serveIntent.putExtra(ThumbnailsLoadingService.HIDDEN_PATH, thumbnailServerAuth);
