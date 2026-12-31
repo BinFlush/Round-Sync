@@ -618,7 +618,9 @@ public class Rclone {
 
     /**
      * Serves a remote, or one file of it, over HTTP to this device only.
-     * The app uses it to play audio and video and to load thumbnails.
+     * The app uses it to play audio and video and to load thumbnails. The
+     * server hands out files, and neither folder listings nor folders as
+     * zip files.
      *
      * @param hiddenPath the path that every address of the server starts
      *                   with, such as "/secret". It holds a secret, and the
@@ -642,7 +644,8 @@ public class Rclone {
         // hidden path is part of it. This server logs errors only (-q),
         // also when logging is switched on, and has no log file.
         ArrayList<String> params = new ArrayList<>(Arrays.asList(
-                "serve", "http", "--addr", address, path, "--baseurl", hiddenPath, "-q"));
+                "serve", "http", "--addr", address, path, "--baseurl", hiddenPath,
+                "--disable-dir-list", "--disable-zip", "-q"));
 
         String[] env = getRcloneEnv();
         String[] command = createCommandWithOptions(params, false);

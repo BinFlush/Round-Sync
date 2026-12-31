@@ -36,6 +36,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: remove "Serve". It offered a folder of a remote to other apps and other devices over HTTP, WebDAV, FTP or DLNA, and a single file to other apps over HTTP or WebDAV. Playing audio and video stays.
 * 2026-12-31: put a random secret into the address that audio and video are played from, new for every play. The address of the thumbnails already had one. Both get a free port from the system instead of a fixed one, and rclone no longer writes a log file for them.
 * 2026-12-31: check that a stream has started with Android's own HTTP client, and remove the OkHttp library. Only this check still used it.
+* 2026-12-31: give the thumbnail server a new secret and a new port every time it starts. It kept both for as long as a file list was open. The servers for thumbnails and for playing no longer list folders.
 
 ## AB fork
 Personal fork with some newer patches merged.
