@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Made by artwork/icon/generate.py from artwork/icon/icon.json. -->
 <resources>
-    <color name="ic_launcher_background">#C62828</color>
+    <color name="ic_launcher_background">#12505B</color>
 </resources>
