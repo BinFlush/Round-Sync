@@ -2,7 +2,6 @@ package ca.pkay.rcloneexplorer.Activities
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.MenuItem
 import android.view.View
 import android.widget.AdapterView
@@ -32,8 +31,6 @@ import ca.pkay.rcloneexplorer.SpinnerAdapters.FilterSpinnerAdapter
 import ca.pkay.rcloneexplorer.util.ActivityHelper
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import es.dmoral.toasty.Toasty
-import java.io.UnsupportedEncodingException
-import java.net.URLDecoder
 
 class TaskActivity : AppCompatActivity(), FolderSelectorCallback{
 
@@ -78,30 +75,6 @@ class TaskActivity : AppCompatActivity(), FolderSelectorCallback{
                     localPath.setText(data.getStringExtra(FilePicker.FILE_PICKER_RESULT))
                 }
                 localPath.clearFocus()
-            }
-            REQUEST_CODE_FP_REMOTE -> if (data != null) {
-                var path = data.data.toString()
-                try {
-                    path = URLDecoder.decode(path, "UTF-8")
-                } catch (e: UnsupportedEncodingException) {
-                }
-
-                // Todo: check if this provider is still valid; search other occurences
-                Log.e("TaskActivity provider", "recieved path: $path")
-                val provider = "content://io.github.x0b.rcx.vcp/tree/rclone/remotes/"
-                if (path.startsWith(provider)) {
-                    val parts = path.substring(provider.length).split(":").toTypedArray()
-                    remotePath.setText(parts[1])
-                    var i = 0
-                    for (remote in remoteItems) {
-                        if (remote == parts[0]) {
-                            remoteDropdown.setSelection(i)
-                        }
-                        i++
-                    }
-                } else {
-                    Toasty.error(this, "This Remote is not a RCX-Remote.").show()
-                }
             }
             REQUEST_CODE_FILTER -> if (data != null) {
                 val filterId = data.getLongExtra(FilterActivity.SAVED_FILTER_ID_EXTRA, -1)
@@ -514,7 +487,6 @@ class TaskActivity : AppCompatActivity(), FolderSelectorCallback{
     companion object {
         const val ID_EXTRA = "TASK_EDIT_ID"
         const val REQUEST_CODE_FP_LOCAL = 500
-        const val REQUEST_CODE_FP_REMOTE = 444
         const val REQUEST_CODE_FILTER = 333
 
     }

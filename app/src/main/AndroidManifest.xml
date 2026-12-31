@@ -54,21 +54,6 @@
             android:taskAffinity=""
             android:theme="@style/HiddenWindowShortcutSyncStartTheme" />
 
-        <provider
-            android:name=".VirtualContentProvider"
-            android:authorities="${applicationId}.vcp"
-            android:exported="true"
-            android:grantUriPermissions="true"
-            android:permission="android.permission.MANAGE_DOCUMENTS">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/virtual_content_provider_paths" />
-
-            <intent-filter>
-                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
-            </intent-filter>
-        </provider>
-
         <service
             android:name=".Services.StreamingService"
             android:foregroundServiceType="dataSync" />
@@ -78,9 +63,6 @@
         <service
             android:name=".Services.TriggerService"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
-        <service
-            android:name=".Services.RcdService"
             android:foregroundServiceType="dataSync" /> <!-- Used to expose tasks to other apps, no other functionality -->
         <service
             android:name=".Services.SyncService"
@@ -90,7 +72,6 @@
             android:foregroundServiceType="dataSync" />
 
         <receiver android:name=".BroadcastReceivers.ServeCancelAction" />
-        <receiver android:name=".Services.RcdService$RcdServiceAction" />
         <receiver
             android:name=".BroadcastReceivers.BootReciever"
             android:exported="true">

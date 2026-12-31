@@ -56,7 +56,6 @@
     <string name="streaming_service_notification_content">Serving on http://127.0.0.1:%1$d</string>
     <string name="streaming_service_notification_channel_description">Streaming service</string>
     <string name="streaming_task_failed">Could not stream file</string>
-    <string name="rcd_service_notification_channel_description">Background Service</string>
     <string name="worker_upload_complete">Upload complete</string>
     <string name="remotes_toolbar_title">Remotes</string>
     <string name="fab_upload_files">Upload Files</string>
@@ -277,25 +276,10 @@
     <string name="pref_saf_add_permission">Add Storage</string>
     <string name="pref_saf_permission_label_primary">Internal Storage (%1$s)</string>
     <string name="pref_saf_permission_label_external">External Storage (%1$s)</string>
-    <string name="pref_saf_virtual_content_provider_enable">Enable Content Provider Preview</string>
-    <string name="pref_saf_virtual_content_provider_summary">EXPERIMENTAL: Allows other apps to work with rclone remotes</string>
-    <string name="pref_saf_vcp_local_pretend_enable">Declare as local provider</string>
-    <string name="pref_saf_vcp_local_pretend_summary">Allows some apps such as Google Docs to access files</string>
-    <string name="pref_saf_vcp_grant_all_enable">Allow all apps to access your remotes</string>
-    <string name="pref_saf_vcp_grant_all_summary">WARNING: Allowing any app to access your remotes could result in unauthorized access to your data.</string>
     <string name="saf_uri_permission_added">Storage Added</string>
     <string name="saf_uri_permission_cancelled">Permission Cancelled</string>
     <string name="saf_uri_permission_error">Cannot access storage due to invalid permission</string>
     <string name="saf_uri_permission_already_added">Storage or a subfolder is exists</string>
-    <plurals name="virtual_content_provider_summary">
-        <item quantity="one">One Remote available</item>
-        <item quantity="other">%1$d Remotes available</item>
-    </plurals>
-    <string name="virtual_content_provider_exception_advice">Check your network connection</string>
-    <string name="virtual_content_provider_exception_error">Support info: \n%1$s</string>
-    <string name="virtual_content_provider_null_content">Failed to retrieve remote or directory contents. Check the log file for more details.</string>
-    <string name="virtual_content_provider_service_error">Failed to connect to rclone service. Force stop the app and try again.</string>
-    <string name="virtual_content_provider_no_remotes">No remotes configured. Open Square Sync to add a storage location.</string>
     <string name="remote_properties_remote_name">Remote name</string>
     <string name="remote_properties_storage_usage">Storage usage</string>
     <string name="remote_properties_storage_stats">%1$s / %2$s used (%3$s free)</string>
@@ -390,10 +374,6 @@
     <string name="filter_entry_filter_text">**/.thumbnails/**</string>
     <string name="filter_entry_filtertype_include">Include</string>
     <string name="filter_entry_filtertype_exclude">Exclude</string>
-    <string name="rcd_service_notification_running_in_background">Rclone runs in the background</string>
-    <string name="rcd_service_notification_no_active_jobs">No active jobs.</string>
-    <string name="rcd_service_notification_btn_stop_all">Stop All</string>
-    <string name="rcd_service_notification_stats_template">Running: %1$d, Finished: %2$d, Failed: %3$d</string>
     <string name="report_collection_title">Bug report</string>
     <string name="report_collection_collecting">Collecting data for bug report</string>
     <string name="report_collection_stop_collection">Stop collection</string>

@@ -32,9 +32,6 @@ public class SharedPreferencesBackup {
         // File Access
         boolean safEnabled = sharedPreferences.getBoolean(context.getString(R.string.pref_key_enable_saf), false);
         boolean refreshLaEnabled = sharedPreferences.getBoolean(context.getString(R.string.pref_key_refresh_local_aliases), true);
-        boolean vcpEnabled = sharedPreferences.getBoolean(context.getString(R.string.pref_key_enable_vcp), false);
-        boolean vcpDeclareLocal = sharedPreferences.getBoolean(context.getString(R.string.pref_key_vcp_declare_local), true);
-        boolean vcpGrantAll = sharedPreferences.getBoolean(context.getString(R.string.pref_key_vcp_grant_all), false);
 
         // Look and Feel
         int oldTheme = sharedPreferences.getInt(context.getString(R.string.pref_key_theme_old), FOLLOW_SYSTEM);
@@ -60,9 +57,11 @@ public class SharedPreferencesBackup {
         main.put("proxyUser", proxyUser);
         main.put("safEnabled", safEnabled);
         main.put("refreshLaEnabled", refreshLaEnabled);
-        main.put("vcpEnabled", vcpEnabled);
-        main.put("vcpDeclareLocal", vcpDeclareLocal);
-        main.put("vcpGrantAll", vcpGrantAll);
+        // The content provider is gone. Its switches stay in the file, at the
+        // original app's defaults, because that app's import expects them.
+        main.put("vcpEnabled", false);
+        main.put("vcpDeclareLocal", true);
+        main.put("vcpGrantAll", false);
         main.put("isDarkTheme", newTheme);
         main.put("isWrapFilenames", isWrapFilenames);
         main.put("appUpdates", appUpdates);
@@ -90,9 +89,6 @@ public class SharedPreferencesBackup {
         // File Access
         editor.putBoolean(context.getString(R.string.pref_key_enable_saf), jsonObject.getBoolean("safEnabled"));
         editor.putBoolean(context.getString(R.string.pref_key_refresh_local_aliases), jsonObject.getBoolean("refreshLaEnabled"));
-        editor.putBoolean(context.getString(R.string.pref_key_enable_vcp), jsonObject.getBoolean("vcpEnabled"));
-        editor.putBoolean(context.getString(R.string.pref_key_vcp_declare_local), jsonObject.getBoolean("vcpDeclareLocal"));
-        editor.putBoolean(context.getString(R.string.pref_key_vcp_grant_all), jsonObject.getBoolean("vcpGrantAll"));
 
         // Look and Feel
         // The type changed. So we try to use boolean first, and if it fails we use the proper int
