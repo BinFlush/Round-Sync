@@ -26,6 +26,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: check the Gradle download against its published checksum. It was downloaded unchecked.
 * 2026-12-31: leave the release build unsigned. `app/build.gradle` set it to be signed inside the build, with a keystore file that is not in the repository. A separate step can now sign the finished file, so a key is never where the build's code runs.
 * 2026-12-31: add a release workflow (`release.yml`), started by hand on `master`. One job builds the release app and has no key. A second job signs the arm64 file with the key from the `signing` environment; it checks out nothing and has no rights to the repository.
+* 2026-12-31: give the app its own id and name: `io.github.binflush.squaresync` and "Square Sync". It carried the AB fork's id and name. The texts inside the app still say Round Sync.
 
 ## AB fork
 Personal fork with some newer patches merged.
