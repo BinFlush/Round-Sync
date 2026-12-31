@@ -24,19 +24,5 @@
 # contributor are native libs which we can't shrink.
 -dontobfuscate
 
-# ignore okhttp conscrypt warning
--dontwarn okhttp3.internal.platform.ConscryptPlatform
-
 # keep model classes
 -keep class ca.pkay.rcloneexplorer.** { *; }
-
-
--dontwarn org.bouncycastle.jsse.BCSSLParameters
--dontwarn org.bouncycastle.jsse.BCSSLSocket
--dontwarn org.bouncycastle.jsse.provider.BouncyCastleJsseProvider
--dontwarn org.conscrypt.Conscrypt$Version
--dontwarn org.conscrypt.Conscrypt
--dontwarn org.conscrypt.ConscryptHostnameVerifier
--dontwarn org.openjsse.javax.net.ssl.SSLParameters
--dontwarn org.openjsse.javax.net.ssl.SSLSocket
--dontwarn org.openjsse.net.ssl.OpenJSSE

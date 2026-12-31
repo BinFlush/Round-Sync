@@ -55,8 +55,11 @@ import com.leinardi.android.speeddial.SpeedDialView;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.HttpURLConnection;
 import java.net.InetAddress;
+import java.net.Proxy;
 import java.net.ServerSocket;
+import java.net.URL;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -97,9 +100,6 @@ import es.dmoral.toasty.Toasty;
 import java9.util.stream.Collectors;
 import java9.util.stream.StreamSupport;
 import jp.wasabeef.recyclerview.animators.LandingAnimator;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
 
 public class FileExplorerFragment extends Fragment implements   FileExplorerRecyclerViewAdapter.OnClickListener,
                                                                 SwipeRefreshLayout.OnRefreshListener,
@@ -1885,21 +1885,27 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                 }
             }
 
-            OkHttpClient client = new OkHttpClient.Builder().build();
-            Request request = new Request.Builder().url(uri.toString()).head().build();
             int code = -1;
 
             long waitTime = 30 * 1000;
             boolean available = false;
             while (waitTime > 0) {
                 long waitStart = System.nanoTime();
+                HttpURLConnection connection = null;
                 try {
                     FLog.v(TAG, "doInBackground: HEAD request to the stream");
-                    Response response = client.newCall(request).execute();
-                    code = response.code();
+                    // The address holds the secret: ask the server on this
+                    // device directly, never through a proxy, and go nowhere
+                    // else from its answer.
+                    connection = (HttpURLConnection) new URL(uri.toString()).openConnection(Proxy.NO_PROXY);
+                    connection.setRequestMethod("HEAD");
+                    connection.setConnectTimeout(10 * 1000);
+                    connection.setReadTimeout(10 * 1000);
+                    connection.setInstanceFollowRedirects(false);
+                    code = connection.getResponseCode();
 
                     if(BuildConfig.DEBUG) {
-                        Map<String, List<String>> headerFields =  response.headers().toMultimap();
+                        Map<String, List<String>> headerFields = connection.getHeaderFields();
                         String headers = StreamSupport.stream(headerFields.keySet())
                                 .map(k -> k + '=' + headerFields.get(k))
                                 .collect(Collectors.joining(",", "{", "}"));
@@ -1907,6 +1913,10 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                     }
                 } catch (IOException e) {
                     FLog.v(TAG, "doInBackground: Server not (yet) online");
+                } finally {
+                    if (connection != null) {
+                        connection.disconnect();
+                    }
                 }
 
                 if (code == 200) {
