@@ -6,11 +6,16 @@ on:
     branches-ignore:
       - 'master'
 
+permissions:
+  contents: read
+
 jobs:
   checkLint:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up JDK 17
         run: |
           test -n "${JAVA_HOME_17_X64}" && test -x "${JAVA_HOME_17_X64}/bin/java" || { echo "Java 17 is not on this machine"; exit 1; }
