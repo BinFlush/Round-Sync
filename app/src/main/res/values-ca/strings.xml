@@ -49,7 +49,6 @@
     <string name="streaming_service_notification_content">Servint a http://127.0.0.1:%1$d</string>
     <string name="streaming_service_notification_channel_description">Servei d\'estríming</string>
     <string name="streaming_task_failed">No es pot fer l\'estríming del fitxer</string>
-    <string name="rcd_service_notification_channel_description">Servei en segon pla</string>
     <string name="worker_upload_complete">Pujada completa</string>
     <string name="remotes_toolbar_title">Remots</string>
     <string name="fab_upload_files">Puja els fitxers</string>
@@ -256,25 +255,10 @@
     <string name="pref_saf_add_permission">Afegeix un emmagatzematge</string>
     <string name="pref_saf_permission_label_primary">Emmagatzematge intern (%1$s)</string>
     <string name="pref_saf_permission_label_external">Emmagatzematge extern (%1$s)</string>
-    <string name="pref_saf_virtual_content_provider_enable">Habilita la vista al contigut del proveïdor</string>
-    <string name="pref_saf_virtual_content_provider_summary">EXPERIMENTAL: Permet a d\'altres aplicacions treballar amb els remots d\'rclone</string>
-    <string name="pref_saf_vcp_local_pretend_enable">Defineix com a proveïdor local</string>
-    <string name="pref_saf_vcp_local_pretend_summary">Permet a algunes aplicacions com Google Docs d\'accedir als fitxers</string>
-    <string name="pref_saf_vcp_grant_all_enable">Permet a totes les aplicacions d\'accedir als teus remots</string>
-    <string name="pref_saf_vcp_grant_all_summary">ATENCIÓ: Permetre que qualsevol aplicació accedeixi als remots pot provocar un accés no autoritzat a les teves dades.</string>
     <string name="saf_uri_permission_added">Emmagatzematge afegit</string>
     <string name="saf_uri_permission_cancelled">Permís cancel·lat</string>
     <string name="saf_uri_permission_error">No es pot accedir a l\'emmagatzematge perquè el permís no és vàlid</string>
     <string name="saf_uri_permission_already_added">L\'emmagatzematge o una subcarpeta ja existeix</string>
-    <plurals name="virtual_content_provider_summary">
-        <item quantity="one">Un remot diponible</item>
-        <item quantity="other">%1$d remots disponibles</item>
-    </plurals>
-    <string name="virtual_content_provider_exception_advice">Comprova la connexió a la xarxa</string>
-    <string name="virtual_content_provider_exception_error">Informació de suport: \n%1$s</string>
-    <string name="virtual_content_provider_null_content">Ha fallat en recuperar el contingut d\'un remot o d\'un directori. Mira\'t el fitxer de registre per veure\'n els detalls.</string>
-    <string name="virtual_content_provider_service_error">Ha fallat en connectar-se al servei d\'rclone. Força l\'aturada de l\'aplicació i torna-ho a provar.</string>
-    <string name="virtual_content_provider_no_remotes">No hi ha cap remot configurat. Obre Square Sync per afegir una ubicació d\'emmagatzematge.</string>
     <string name="remote_properties_remote_name">Nom del remot</string>
     <string name="remote_properties_storage_usage">Ús de l\'emmagatzematge</string>
     <string name="remote_properties_storage_stats">%1$s / %2$s usat (%3$s lliure)</string>
@@ -365,10 +349,6 @@
     <string name="filter_entry_filter_text">**/.miniatures/**</string>
     <string name="filter_entry_filtertype_include">Inclou</string>
     <string name="filter_entry_filtertype_exclude">Exclou</string>
-    <string name="rcd_service_notification_running_in_background">Rclone està funcionant en segon pla</string>
-    <string name="rcd_service_notification_no_active_jobs">No hi ha feines actives.</string>
-    <string name="rcd_service_notification_btn_stop_all">Atura-ho tot</string>
-    <string name="rcd_service_notification_stats_template">Funcionant: %1$d, Acabats: %2$d, Fallades: %3$d</string>
     <string name="report_collection_title">Informe d\'errors</string>
     <string name="report_collection_collecting">Recollint dades per a l\'informe d\'errors</string>
     <string name="report_collection_stop_collection">Atura la recollida</string>
