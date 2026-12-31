@@ -21,6 +21,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-30: take a shared file only from another app's content provider. The address that comes with a share was opened unchecked. A `file://` address, or an address of one of the app's own providers, is opened with the app's own rights, whatever it names.
 * 2026-12-30: remove the updater. It looked for new versions in the original's repository and downloaded the original's app file, which has a different application id from this copy. Its two install permissions and its exported receiver go with it.
 * 2026-12-31: build with the Java, Go and Android tools that GitHub's build machine already has, and name that machine by version. The three steps that set the tools up are removed, among them the only step not created by GitHub.
+* 2026-12-31: pin the build's two remaining steps to commit hashes, at their current versions. The workflows named them by tag, such as `actions/checkout@v4`, and a tag can be moved to other code.
 
 ## AB fork
 Personal fork with some newer patches merged.
