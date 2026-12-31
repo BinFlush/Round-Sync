@@ -23,6 +23,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: build with the Java, Go and Android tools that GitHub's build machine already has, and name that machine by version. The three steps that set the tools up are removed, among them the only step not created by GitHub.
 * 2026-12-31: pin the build's two remaining steps to commit hashes, at their current versions. The workflows named them by tag, such as `actions/checkout@v4`, and a tag can be moved to other code.
 * 2026-12-31: state the workflows' rights to the repository: read only. The checkout no longer leaves the access token on disk for the later steps.
+* 2026-12-31: check the Gradle download against its published checksum. It was downloaded unchecked.
 
 ## AB fork
 Personal fork with some newer patches merged.
