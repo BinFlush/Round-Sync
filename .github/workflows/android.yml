@@ -6,11 +6,16 @@ on:
     tags:
       - '*'
 
+permissions:
+  contents: read
+
 jobs:
   createArtifacts:
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     # Runs before JDK 17 is picked: this sdkmanager came with the machine and uses the machine's default Java.
     - name: Install NDK from gradle.properties
       run: |
