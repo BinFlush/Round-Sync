@@ -37,6 +37,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: put a random secret into the address that audio and video are played from, new for every play. The address of the thumbnails already had one. Both get a free port from the system instead of a fixed one, and rclone no longer writes a log file for them.
 * 2026-12-31: check that a stream has started with Android's own HTTP client, and remove the OkHttp library. Only this check still used it.
 * 2026-12-31: give the thumbnail server a new secret and a new port every time it starts. It kept both for as long as a file list was open. The servers for thumbnails and for playing no longer list folders.
+* 2026-12-31: require Android 7 or newer. The app could be installed on Android 6, while the feature list below already said Android 7+.
 
 ## AB fork
 Personal fork with some newer patches merged.
