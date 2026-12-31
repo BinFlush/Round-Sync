@@ -250,15 +250,6 @@
     <string name="config_use_external_question">Importo la configuració que he trobat?</string>
     <string name="config_import_external_explain">Importa automàticament des de %1$s</string>
     <string name="pref_header_file_access">Accés als fitxers</string>
-    <string name="pref_saf_enable">Habilita la vista del client SAF</string>
-    <string name="pref_saf_summary">EXPERIMENTAL: Accedeix a les targetes SD i d\'altres dispositius d\'emmagatzematge extern</string>
-    <string name="pref_saf_add_permission">Afegeix un emmagatzematge</string>
-    <string name="pref_saf_permission_label_primary">Emmagatzematge intern (%1$s)</string>
-    <string name="pref_saf_permission_label_external">Emmagatzematge extern (%1$s)</string>
-    <string name="saf_uri_permission_added">Emmagatzematge afegit</string>
-    <string name="saf_uri_permission_cancelled">Permís cancel·lat</string>
-    <string name="saf_uri_permission_error">No es pot accedir a l\'emmagatzematge perquè el permís no és vàlid</string>
-    <string name="saf_uri_permission_already_added">L\'emmagatzematge o una subcarpeta ja existeix</string>
     <string name="remote_properties_remote_name">Nom del remot</string>
     <string name="remote_properties_storage_usage">Ús de l\'emmagatzematge</string>
     <string name="remote_properties_storage_stats">%1$s / %2$s usat (%3$s lliure)</string>
@@ -521,7 +512,6 @@
     <string name="breadcrumb_next_description">Següent indicador de fletxa de la ruta de navegació</string>
     <string name="remote_creation_next_step">Següent pas</string>
     <string name="generalSettingsDescription">Idioma, xarxa i visualitzacions</string>
-    <string name="fileAccessSettingsDescription">Controla la integració amb d\'altres aplicacions i amb l\'emmagatzematge</string>
     <string name="theminSettingsDescription">Canvia l\'aparença</string>
     <string name="notificationSettingsDescription">Controla amb més precisió quan rebràs notificacions</string>
     <string name="loggingSettingsDescription">Recull més informació quan aquesta aplicació no funcioni correctament</string>

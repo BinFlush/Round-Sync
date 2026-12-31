@@ -240,15 +240,6 @@
     <string name="config_use_external_question">导入找到的配置?</string>
     <string name="config_import_external_explain">从 %1$s 自动导入</string>
     <string name="pref_header_file_access">文件访问</string>
-    <string name="pref_saf_enable">启用 SAF 客户端（实验性）</string>
-    <string name="pref_saf_summary">实验性：访问 SD 卡和其他外部存储设备</string>
-    <string name="pref_saf_add_permission">添加存储</string>
-    <string name="pref_saf_permission_label_primary">内部存储 (%1$s)</string>
-    <string name="pref_saf_permission_label_external">外部存储 (%1$s)</string>
-    <string name="saf_uri_permission_added">已添加存储</string>
-    <string name="saf_uri_permission_cancelled">权限已取消</string>
-    <string name="saf_uri_permission_error">由于权限无效，无法访问存储</string>
-    <string name="saf_uri_permission_already_added">存储或子文件夹已存在</string>
     <string name="remote_properties_remote_name">远端名称</string>
     <string name="remote_properties_storage_usage">存储使用情况</string>
     <string name="remote_properties_storage_stats">已用 %1$s / %2$s (%3$s 可用)</string>
@@ -476,7 +467,6 @@
     <string name="app_error_notification_alarmpermission_missing_description">请授予此权限以允许启动计划。没有它，同步将无法运行！</string>
     <string name="remote_creation_next_step">下一步</string>
     <string name="generalSettingsDescription">语言、网络和预览</string>
-    <string name="fileAccessSettingsDescription">控制与其他应用程序和存储的集成</string>
     <string name="theminSettingsDescription">更改外观</string>
     <string name="notificationSettingsDescription">更精确地控制您何时收到通知</string>
     <string name="loggingSettingsDescription">当此应用行为异常时收集更多信息</string>

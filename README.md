@@ -32,6 +32,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: replace the launcher icon, the drawer mark and the store icon with new artwork for the name Square Sync. Round Sync asks forks to use a different app icon, and the old files still showed its letters and its arrow. The source and the script that makes the files are in `artwork/icon/`.
 * 2026-12-31: ask for security reports through this repository's private reporting on GitHub, and state the signing certificate's fingerprint. `SECURITY.md` named the original author's mail address for reports.
 * 2026-12-31: remove the content provider and the rclone control server behind it. It let other apps work with remotes through Android's file picker, was marked experimental and was off by default. The Jackson and android-retrofuture libraries go with it.
+* 2026-12-31: remove the storage bridge ("SAF Client Preview") and its `safdav` module. It reached SD cards and USB drives through a WebDAV server inside the phone, was marked experimental and was off by default. The NanoHTTPD library goes with it.
 
 ## AB fork
 Personal fork with some newer patches merged.
@@ -70,7 +71,6 @@ Personal fork with some newer patches merged.
 - **Many cloud storage providers** (all via rclone config import, some without ui-setup)
 - **Material 3 Design** (Dark theme)
 - **All architectures** (runs on ARM, ARM64, x86 and x64 devices, Android 7+)
-- **Storage Access Framework (SAF)** ([see docs](https://roundsync.com/usage/saf.html)) for SD card and USB device access.
 - **Intentservice** to start tasks via third party apps!
 - **Task Management** to allow regular runs of your important tasks!
 

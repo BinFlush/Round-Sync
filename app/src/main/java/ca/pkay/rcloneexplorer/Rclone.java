@@ -54,9 +54,6 @@ import ca.pkay.rcloneexplorer.rclone.Provider;
 import ca.pkay.rcloneexplorer.util.FLog;
 import ca.pkay.rcloneexplorer.util.SyncLog;
 import es.dmoral.toasty.Toasty;
-import io.github.x0b.safdav.SafAccessProvider;
-import io.github.x0b.safdav.SafDAVServer;
-import io.github.x0b.safdav.file.SafConstants;
 
 public class Rclone {
 
@@ -70,7 +67,6 @@ public class Rclone {
 
     public static final String RCLONE_CONFIG_NAME_KEY = "rclone_remote_name";
     private static volatile Boolean isCompatible;
-    private static SafDAVServer safDAVServer;
     private Context context;
     private String rclone;
     private String rcloneConf;
@@ -244,16 +240,6 @@ public class Rclone {
         if (path.compareTo("//" + remote.getName()) != 0) {
             remoteAndPath += path;
         }
-        // if SAFW, start emulation server
-        if(remote.isRemoteType(RemoteItem.SAFW) && path.equals("//" + remote.getName()) && safDAVServer == null){
-            try {
-                safDAVServer = SafAccessProvider.getServer(context);
-            } catch (IOException e) {
-                // TODO: Provide port checking / alt port functionality
-                FLog.e(TAG, "Cannot connect to SAF DAV emulation server");
-                return null;
-            }
-        }
 
         String[] command;
         if (remote.isRemoteType(RemoteItem.LOCAL) || remote.isPathAlias()) {
@@ -370,11 +356,14 @@ public class Rclone {
                     Toasty.error(context, context.getResources().getString(R.string.error_retrieving_remote, key), Toast.LENGTH_SHORT, true).show();
                     continue;
                 }
-                if(type.equals("webdav")){
-                    String url = remoteJSON.optString("url");
-                    if(url.startsWith(SafConstants.SAF_REMOTE_URL)){
-                        type = SafConstants.SAF_REMOTE_NAME;
-                    }
+                if (isStorageBridgeRemote(key, type, remoteJSON.optString("url"))
+                        && !isUsedByAnotherRemote(remotesJSON, key)) {
+                    // Nothing listens at this address any more, so the entry
+                    // goes. It stays while another remote, such as a crypt,
+                    // is built on it: that one could otherwise be neither
+                    // shown nor removed.
+                    deleteRemote(key);
+                    continue;
                 }
 
                 RemoteItem newRemote = new RemoteItem(key, type);
@@ -565,6 +554,34 @@ public class Rclone {
         String[] command = createCommand("config");
         String[] environment = getRcloneEnv();
         return getRuntimeProcess(command, environment);
+    }
+
+    /**
+     * The storage bridge (SAF) kept a WebDAV remote of this name and address
+     * in the configuration. An imported configuration can still hold it.
+     */
+    static boolean isStorageBridgeRemote(String name, String type, String url) {
+        return "local-saf".equals(name)
+                && "webdav".equals(type)
+                && url != null
+                && url.startsWith("http://localhost:40404/");
+    }
+
+    /**
+     * Whether another remote of the configuration, such as a crypt or an
+     * alias, is built on the named one.
+     */
+    static boolean isUsedByAnotherRemote(JSONObject remotes, String name) {
+        Iterator<String> iterator = remotes.keys();
+        while (iterator.hasNext()) {
+            String key = iterator.next();
+            JSONObject other = remotes.optJSONObject(key);
+            if (other != null && !key.equals(name)
+                    && other.optString("remote").startsWith(name + ":")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void deleteRemote(String remoteName) {

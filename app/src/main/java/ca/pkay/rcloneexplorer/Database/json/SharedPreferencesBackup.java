@@ -30,7 +30,6 @@ public class SharedPreferencesBackup {
         String proxyUser = sharedPreferences.getString(context.getString(R.string.pref_key_proxy_username), "");
 
         // File Access
-        boolean safEnabled = sharedPreferences.getBoolean(context.getString(R.string.pref_key_enable_saf), false);
         boolean refreshLaEnabled = sharedPreferences.getBoolean(context.getString(R.string.pref_key_refresh_local_aliases), true);
 
         // Look and Feel
@@ -55,10 +54,11 @@ public class SharedPreferencesBackup {
         main.put("proxyHost", proxyHost);
         main.put("proxyPort", proxyPort);
         main.put("proxyUser", proxyUser);
-        main.put("safEnabled", safEnabled);
         main.put("refreshLaEnabled", refreshLaEnabled);
-        // The content provider is gone. Its switches stay in the file, at the
-        // original app's defaults, because that app's import expects them.
+        // The storage bridge (SAF) and the content provider are gone. Their
+        // switches stay in the file, at the original app's defaults, because
+        // that app's import expects them.
+        main.put("safEnabled", false);
         main.put("vcpEnabled", false);
         main.put("vcpDeclareLocal", true);
         main.put("vcpGrantAll", false);
@@ -87,7 +87,6 @@ public class SharedPreferencesBackup {
         editor.putString(context.getString(R.string.pref_key_proxy_username), jsonObject.getString("proxyUser"));
 
         // File Access
-        editor.putBoolean(context.getString(R.string.pref_key_enable_saf), jsonObject.getBoolean("safEnabled"));
         editor.putBoolean(context.getString(R.string.pref_key_refresh_local_aliases), jsonObject.getBoolean("refreshLaEnabled"));
 
         // Look and Feel
