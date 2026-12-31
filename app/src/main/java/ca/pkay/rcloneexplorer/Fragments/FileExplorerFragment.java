@@ -265,11 +265,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             startAtRoot = savedInstanceState.getBoolean(SAVED_START_AT_BOOT);
         }
 
-        if (showThumbnails) {
-            initializeThumbnailParams();
-            startThumbnailService();
-        }
-
         swipeRefreshLayout = view.findViewById(R.id.file_explorer_srl);
         swipeRefreshLayout.setOnRefreshListener(this);
 
@@ -368,6 +363,8 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         registerReceivers();
 
         if (showThumbnails) {
+            // A new secret and a new port every time the server is started.
+            initializeThumbnailParams();
             startThumbnailService();
         }
 

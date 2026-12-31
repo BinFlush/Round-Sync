@@ -11,12 +11,14 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.model.GlideUrl;
+import com.bumptech.glide.load.model.Model;
 import com.bumptech.glide.request.RequestOptions;
 
 import java.net.MalformedURLException;
@@ -189,7 +191,7 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
         });
     }
 
-    private static class PersistentGlideUrl extends GlideUrl {
+    private static class PersistentGlideUrl extends GlideUrl implements Model {
 
         public PersistentGlideUrl(String url) {
             super(url);
@@ -204,6 +206,16 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
             } catch (MalformedURLException e) {
                 return super.getCacheKey();
             }
+        }
+
+        // The cache key leaves out port and secret, so two addresses of
+        // one file are equal and a stored thumbnail is found again. They
+        // are the same request only if the whole address is the same:
+        // Glide starts an earlier request again with the address it holds.
+        @Override
+        public boolean isEquivalentTo(@Nullable Object other) {
+            return other instanceof PersistentGlideUrl
+                    && toStringUrl().equals(((PersistentGlideUrl) other).toStringUrl());
         }
     }
 
