@@ -46,6 +46,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: upload both when a share holds two files of the same name. The second replaced the first; it now gets a number in its name, as in "photo (1).jpg".
 * 2027-01-01: do not upload a failed copy of a shared file. A copy that failed half way was still queued for upload when the destination was chosen before the copying had ended.
 * 2027-01-01: keep the log file in the app's own storage. The file is written when "Log rclone errors" is switched on and lay in the app's folder on shared storage; on Android 9 and older, other apps with storage access can reach that folder. "Share log file" in the logging settings now passes it on to an app of the user's choice.
+* 2027-01-01: start the log file anew at 10 MB, as the comment at that line said. The code compared the size in kilobytes with 10000000, so the limit was about 10 GB.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:
