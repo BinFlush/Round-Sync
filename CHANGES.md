@@ -36,6 +36,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: check every downloaded library and build plugin against a SHA-256 checksum in `gradle/verification-metadata.xml`. Libraries were downloaded without checksums. JitPack is now a source for Toasty, rfc3339parser and AppIntro only; it was one for every library and for build plugins.
 * 2027-01-01: rewrite the README for Square Sync and move this list out of it, into `CHANGES.md`. The README had Round Sync's title, badges and install links, and described the "Intents" feature that is switched off here.
 * 2027-01-01: close the receiver for the phone's start message to other apps. It sets the schedules again after a restart. Every app could send to it, and a message without an action made it fail.
+* 2027-01-01: write into the manifest for every component whether other apps may start it. Fourteen had no such entry: thirteen were closed only by Android's default for a component without an intent filter, one by the manifest of the WorkManager library. Of the app's own components only the main screen and the sharing screen are open.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:
