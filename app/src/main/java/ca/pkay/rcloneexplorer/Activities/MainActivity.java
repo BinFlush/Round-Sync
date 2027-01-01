@@ -89,14 +89,14 @@ public class MainActivity extends AppCompatActivity
 
     private static final String TAG = "MainActivity";
     public static final String MAIN_ACTIVITY_START_LOG = "MAIN_ACTIVITY_START_LOG";
-    public static final String MAIN_ACTIVITY_START_IMPORT = "MAIN_ACTIVITY_START_IMPORT";
-    public static final String MAIN_ACTIVITY_START_EXPORT = "MAIN_ACTIVITY_START_EXPORT";
     private static final int READ_REQUEST_CODE = 42; // code when opening rclone config file
     private static final int REQUEST_PERMISSION_CODE = 62; // code when requesting permissions
     private static final int REQUEST_PERMISSION_CODE_POST_NOTIFICATIONS = 63;
     private static final int SETTINGS_CODE = 71; // code when coming back from settings
     private static final int WRITE_REQUEST_CODE = 81; // code when exporting config
     private final String FILE_EXPLORER_FRAGMENT_TAG = "ca.pkay.rcexplorer.MAIN_ACTIVITY_FILE_EXPLORER_TAG";
+    private final String SAVED_REPLACE_CONFIG_QUESTION = "ca.pkay.rcexplorer.MAIN_ACTIVITY_REPLACE_CONFIG_QUESTION";
+    private AlertDialog replaceConfigQuestion;
     private NavigationView navigationView;
     private DrawerLayout drawer;
     private Rclone rclone;
@@ -189,14 +189,10 @@ public class MainActivity extends AppCompatActivity
             startLogFragment();
         }
 
-        //todo: Migrate import and export out of the main activity
-        if(MAIN_ACTIVITY_START_IMPORT.equals(intent.getAction())){
-            startConfigImportFlow();
-        }
-
-        //todo: Migrate import and export out of the main activity
-        if(MAIN_ACTIVITY_START_EXPORT.equals(intent.getAction())){
-            startConfigExportFlow();
+        // The question before an import is a plain dialog. Android does not
+        // bring it back when it builds this screen anew.
+        if (savedInstanceState != null && savedInstanceState.getBoolean(SAVED_REPLACE_CONFIG_QUESTION, false)) {
+            warnUserAboutOverwritingConfiguration();
         }
 
         findViewById(R.id.navAbout).setOnClickListener(v -> {
@@ -213,6 +209,12 @@ public class MainActivity extends AppCompatActivity
         updatePermissionFragmentVisibility();
         TriggerService triggerService = new TriggerService(context);
         triggerService.queueTrigger();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(SAVED_REPLACE_CONFIG_QUESTION, replaceConfigQuestion != null && replaceConfigQuestion.isShowing());
     }
 
     @Override
@@ -276,6 +278,15 @@ public class MainActivity extends AppCompatActivity
             boolean themeChanged = data.getBooleanExtra(SettingsActivity.THEME_CHANGED, false);
             if (themeChanged) {
                 recreate();
+            }
+            // The settings screen asks for the import and the export with
+            // its result.
+            //todo: Migrate import and export out of the main activity
+            int configAction = data.getIntExtra(SettingsActivity.CONFIG_ACTION, 0);
+            if (configAction == SettingsActivity.CONFIG_ACTION_IMPORT) {
+                startConfigImportFlow();
+            } else if (configAction == SettingsActivity.CONFIG_ACTION_EXPORT) {
+                startConfigExportFlow();
             }
         } else if (requestCode == WRITE_REQUEST_CODE && resultCode == RESULT_OK) {
             Uri uri;
@@ -515,7 +526,7 @@ public class MainActivity extends AppCompatActivity
             }
         });
         builder.setNegativeButton(R.string.cancel, (dialogInterface, i) -> dialogInterface.cancel());
-        builder.show();
+        replaceConfigQuestion = builder.show();
     }
 
     public void askUseExternalConfig(final Uri uri) {
