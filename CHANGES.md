@@ -40,6 +40,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: remove the two actions with which the main screen started the import and the export of the configuration. Other apps could send them. Import and Export in the settings now close the settings screen, and the main screen that opened it carries them out. They are not shown when Android's own settings open that screen.
 * 2027-01-01: stop looking for an `rclone.conf` in the app's folder on shared storage. The app offered to import a file it found there. On Android 9 and older, other apps with storage access can reach that folder.
 * 2027-01-01: check what other apps send to the main screen and the sharing screen, the two screens they can start. A share of several files without a list, entries that are not addresses, an error from the sending app while its file was read, and extras that cannot be unpacked each ended the app.
+* 2027-01-01: open a remote for the app's own launcher shortcuts only. The main screen opened the remote that an intent named, for every app that started it; for most kinds of remote that connects and logs in. New shortcuts start the main screen by a name that other apps cannot use. A shortcut made before this change opens the list of remotes.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:

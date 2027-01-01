@@ -1,5 +1,6 @@
 package ca.pkay.rcloneexplorer;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -20,12 +21,26 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import ca.pkay.rcloneexplorer.Activities.MainActivity;
 import ca.pkay.rcloneexplorer.Items.RemoteItem;
 
 public class AppShortcutsHelper {
 
     public static final String APP_SHORTCUT_REMOTE_NAME = "arg_remote_name";
+    // The name that the manifest gives the main screen for the shortcuts to
+    // a remote. It is not exported: a shortcut of this app can start it,
+    // another app cannot. Shortcuts on a home screen keep the name, so it
+    // has to stay as it is.
+    private static final String REMOTE_SHORTCUT_ALIAS = "ca.pkay.rcloneexplorer.Activities.RemoteShortcut";
+
+    /**
+     * @return whether the main screen was started by a shortcut to a remote.
+     * The main screen itself is open to other apps, so the name of a remote
+     * in an intent says nothing about who sent it.
+     */
+    public static boolean isRemoteShortcut(Intent intent) {
+        ComponentName component = intent.getComponent();
+        return component != null && REMOTE_SHORTCUT_ALIAS.equals(component.getClassName());
+    }
 
     public static void populateAppShortcuts(Context context, List<RemoteItem> remotes) {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N_MR1) {
@@ -47,7 +62,7 @@ public class AppShortcutsHelper {
         for (RemoteItem remoteItem : remotes) {
             String id = getUniqueIdFromString(remoteItem.getName());
 
-            Intent intent = new Intent(Intent.ACTION_MAIN, Uri.EMPTY, context, MainActivity.class);
+            Intent intent = new Intent(Intent.ACTION_MAIN, Uri.EMPTY).setClassName(context, REMOTE_SHORTCUT_ALIAS);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
             intent.putExtra(APP_SHORTCUT_REMOTE_NAME, remoteItem.getName());
 
@@ -160,7 +175,7 @@ public class AppShortcutsHelper {
             return;
         }
 
-        Intent intent = new Intent(Intent.ACTION_MAIN, Uri.EMPTY, context, MainActivity.class);
+        Intent intent = new Intent(Intent.ACTION_MAIN, Uri.EMPTY).setClassName(context, REMOTE_SHORTCUT_ALIAS);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
         intent.putExtra(APP_SHORTCUT_REMOTE_NAME, remoteItem.getName());
 
@@ -180,7 +195,7 @@ public class AppShortcutsHelper {
     public static void addRemoteToHomeScreen(Context context, RemoteItem remoteItem) {
         String id = getUniqueIdFromString(remoteItem.getName());
 
-        Intent intent = new Intent(Intent.ACTION_MAIN, Uri.EMPTY, context, MainActivity.class);
+        Intent intent = new Intent(Intent.ACTION_MAIN, Uri.EMPTY).setClassName(context, REMOTE_SHORTCUT_ALIAS);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
         intent.putExtra(APP_SHORTCUT_REMOTE_NAME, remoteItem.getName());
 
