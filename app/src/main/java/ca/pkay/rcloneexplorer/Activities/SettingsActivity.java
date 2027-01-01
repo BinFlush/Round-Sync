@@ -26,6 +26,9 @@ import ca.pkay.rcloneexplorer.RuntimeConfiguration;
 public class SettingsActivity extends AppCompatActivity implements SettingsFragment.OnSettingCategorySelectedListener {
 
     public final static String THEME_CHANGED = "ca.pkay.rcexplorer.SettingsActivity.THEME_CHANGED";
+    public final static String CONFIG_ACTION = "ca.pkay.rcexplorer.SettingsActivity.CONFIG_ACTION";
+    public final static int CONFIG_ACTION_IMPORT = 1;
+    public final static int CONFIG_ACTION_EXPORT = 2;
     private final String SAVED_THEME_CHANGE = "ca.pkay.rcexplorer.SettingsActivity.OUTSTATE_THEME_CHANGED";
     private final String SAVED_FRAGMENT = "ca.pkay.rcexplorer.SettingsActivity.RESTORE_FRAGMENT";
     private boolean themeHasChanged;
@@ -161,5 +164,28 @@ public class SettingsActivity extends AppCompatActivity implements SettingsFragm
                 startNotificationSettingsFragment();
                 break;
         }
+    }
+
+    @Override
+    public void onImportConfigClicked() {
+        finishWithConfigAction(CONFIG_ACTION_IMPORT);
+    }
+
+    @Override
+    public void onExportConfigClicked() {
+        finishWithConfigAction(CONFIG_ACTION_EXPORT);
+    }
+
+    /**
+     * The import and the export of the configuration are done by the main
+     * screen. It started this screen and reads its result, so the wish goes
+     * back as the result and this screen closes.
+     */
+    private void finishWithConfigAction(int action) {
+        Intent returnData = new Intent();
+        returnData.putExtra(THEME_CHANGED, themeHasChanged);
+        returnData.putExtra(CONFIG_ACTION, action);
+        setResult(RESULT_OK, returnData);
+        finish();
     }
 }

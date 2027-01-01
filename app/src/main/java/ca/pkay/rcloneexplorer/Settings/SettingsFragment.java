@@ -1,10 +1,6 @@
 package ca.pkay.rcloneexplorer.Settings;
 
-import static ca.pkay.rcloneexplorer.Activities.MainActivity.MAIN_ACTIVITY_START_EXPORT;
-import static ca.pkay.rcloneexplorer.Activities.MainActivity.MAIN_ACTIVITY_START_IMPORT;
-
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,7 +8,6 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import ca.pkay.rcloneexplorer.Activities.MainActivity;
 import ca.pkay.rcloneexplorer.R;
 
 public class SettingsFragment extends Fragment {
@@ -26,6 +21,8 @@ public class SettingsFragment extends Fragment {
 
     public interface OnSettingCategorySelectedListener {
         void onSettingCategoryClicked(int category);
+        void onImportConfigClicked();
+        void onExportConfigClicked();
     }
 
     /**
@@ -81,19 +78,16 @@ public class SettingsFragment extends Fragment {
 
         view.findViewById(R.id.file_access_settings).setOnClickListener(v -> clickListener.onSettingCategoryClicked(FILE_ACCESS_SETTINGS));
 
-        view.findViewById(R.id.importSettings).setOnClickListener(v -> startActivity(getImportIntent()));
-        view.findViewById(R.id.exportSettings).setOnClickListener(v -> startActivity(getExportIntent()));
-    }
-
-    private Intent getImportIntent() {
-        Intent i = new Intent(this.getContext(), MainActivity.class);
-        i.setAction(MAIN_ACTIVITY_START_IMPORT);
-        return i;
-    }
-
-    private Intent getExportIntent() {
-        Intent i = new Intent(this.getContext(), MainActivity.class);
-        i.setAction(MAIN_ACTIVITY_START_EXPORT);
-        return i;
+        // The import and the export are done by the main screen, which takes
+        // the wish from this screen's result. Android's own settings can
+        // open this screen too, from the page about the app. Then nobody
+        // takes the wish, and the two entries are not shown.
+        boolean openedForResult = getActivity() != null && getActivity().getCallingActivity() != null;
+        View importSettings = view.findViewById(R.id.importSettings);
+        View exportSettings = view.findViewById(R.id.exportSettings);
+        importSettings.setVisibility(openedForResult ? View.VISIBLE : View.GONE);
+        exportSettings.setVisibility(openedForResult ? View.VISIBLE : View.GONE);
+        importSettings.setOnClickListener(v -> clickListener.onImportConfigClicked());
+        exportSettings.setOnClickListener(v -> clickListener.onExportConfigClicked());
     }
 }
