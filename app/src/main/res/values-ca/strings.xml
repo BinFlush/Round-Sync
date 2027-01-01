@@ -178,11 +178,6 @@
     <string name="trash_emptied">Paperera buida</string>
     <string name="error_emptying_trash">Error en buidar la paperera</string>
     <string name="file_options_content_description">Opcions del fitxer</string>
-    <string name="link">Enllaç</string>
-    <string name="error_generating_link">Error en generar l\'enllaç</string>
-    <string name="generating_public_link">Generant un enllaç públic</string>
-    <string name="public_link">Enllaç públic</string>
-    <string name="link_copied_to_clipboard">Enllaç copiat al porta-retalls</string>
     <string name="pin_to_the_top">Fixa al capdamunt</string>
     <string name="unpin_from_the_top">Solta del capdamunt</string>
     <string name="pin_to_drawer">Fixa al calaix</string>

@@ -1007,36 +1007,6 @@ public class Rclone {
         return process != null && process.exitValue() == 0;
     }
 
-    public String link(RemoteItem remote, String filePath) {
-        String linkPath = remote.getName() + ":";
-        linkPath += (remote.isRemoteType(RemoteItem.LOCAL)) ? getLocalRemotePathPrefix(remote, context) + "/" : "";
-        if (!filePath.equals("//" + remote.getName())) {
-            linkPath += filePath;
-        }
-        String[] command = createCommandWithOptions("link", linkPath);
-        Process process = null;
-        String[] env = getRcloneEnv();
-
-        try {
-            process = getRuntimeProcess(command, env);
-            process.waitFor();
-            if (process.exitValue() != 0) {
-                logErrorOutput(process);
-                return null;
-            }
-
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-             return reader.readLine();
-
-        } catch (IOException | InterruptedException e) {
-            FLog.e(TAG, "link: error running rclone", e);
-            if (process != null) {
-                logErrorOutput(process);
-            }
-        }
-        return null;
-    }
-
     public String calculateMD5(RemoteItem remote, FileItem fileItem) {
         String localRemotePath;
 

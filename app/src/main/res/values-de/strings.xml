@@ -158,11 +158,6 @@
     <string name="trash_emptied">Papierkorb geleert</string>
     <string name="error_emptying_trash">Fehler beim Leeren des Papierkorbs</string>
     <string name="file_options_content_description">Dateioptionen</string>
-    <string name="link">Link erstellen</string>
-    <string name="error_generating_link">Fehler beim Erstellen des Links</string>
-    <string name="generating_public_link">Erstelle öffentlichen Link</string>
-    <string name="public_link">Öffentlicher Link</string>
-    <string name="link_copied_to_clipboard">Link in Zwischenablage kopiert</string>
     <string name="pin_to_the_top">Oben anheften</string>
     <string name="unpin_from_the_top">Nicht mehr anheften</string>
     <string name="pin_to_drawer">Im Menü anheften</string>

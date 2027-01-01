@@ -169,11 +169,6 @@
     <string name="trash_emptied">回收站已清空</string>
     <string name="error_emptying_trash">清空回收站时出错</string>
     <string name="file_options_content_description">文件选项</string>
-    <string name="link">链接</string>
-    <string name="error_generating_link">生成链接时出错</string>
-    <string name="generating_public_link">正在生成公共链接</string>
-    <string name="public_link">公共链接</string>
-    <string name="link_copied_to_clipboard">链接已复制到剪贴板</string>
     <string name="pin_to_the_top">置顶</string>
     <string name="unpin_from_the_top">取消置顶</string>
     <string name="pin_to_drawer">收藏</string>
