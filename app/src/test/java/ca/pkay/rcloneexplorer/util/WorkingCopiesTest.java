@@ -301,6 +301,55 @@ public class WorkingCopiesTest {
     }
 
     @Test
+    public void nameThatIsFreeIsKept() {
+        File shareDir = WorkingCopies.newSharedDir(filesDir);
+        assertEquals(new File(shareDir, "photo.jpg"), WorkingCopies.freeFile(shareDir, "photo.jpg"));
+    }
+
+    @Test
+    public void secondFileOfANameGetsANumber() throws IOException {
+        File shareDir = WorkingCopies.newSharedDir(filesDir);
+        file(shareDir, "photo.jpg");
+
+        File second = WorkingCopies.freeFile(shareDir, "photo.jpg");
+        assertEquals(new File(shareDir, "photo (1).jpg"), second);
+        assertTrue(second.createNewFile());
+
+        assertEquals(new File(shareDir, "photo (2).jpg"), WorkingCopies.freeFile(shareDir, "photo.jpg"));
+        // A name that is still free is not changed by its neighbours.
+        assertEquals(new File(shareDir, "other.jpg"), WorkingCopies.freeFile(shareDir, "other.jpg"));
+    }
+
+    @Test
+    public void numberStandsBeforeTheEnding() throws IOException {
+        File shareDir = WorkingCopies.newSharedDir(filesDir);
+        file(shareDir, "archive.tar.gz");
+        file(shareDir, "notes");
+        file(shareDir, ".profile");
+
+        assertEquals(new File(shareDir, "archive.tar (1).gz"), WorkingCopies.freeFile(shareDir, "archive.tar.gz"));
+        // A name without an ending gets the number at its end.
+        assertEquals(new File(shareDir, "notes (1)"), WorkingCopies.freeFile(shareDir, "notes"));
+        assertEquals(new File(shareDir, ".profile (1)"), WorkingCopies.freeFile(shareDir, ".profile"));
+    }
+
+    @Test
+    public void numberedNameStaysInTheFolder() throws IOException {
+        File shareDir = WorkingCopies.newSharedDir(filesDir);
+        // Names of dots are plain file names too.
+        for (String name : new String[]{"a.jpg", "...", "a.", ".a.", " "}) {
+            file(shareDir, name);
+
+            File second = WorkingCopies.freeFile(shareDir, name);
+
+            assertNotEquals(new File(shareDir, name), second);
+            assertEquals(shareDir, second.getParentFile());
+            assertTrue(WorkingCopies.isPlainFileName(second.getName()));
+            assertFalse(second.exists());
+        }
+    }
+
+    @Test
     public void plainFileNames() {
         assertTrue(WorkingCopies.isPlainFileName("photo.jpg"));
         assertTrue(WorkingCopies.isPlainFileName(".hidden"));
