@@ -44,6 +44,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: remove "Link". Where rclone can make a public link, a tap on it made one for the file or folder and copied it to the clipboard, without a question first. The app set no end date and had no way to take a link back.
 * 2027-01-01: keep the app's working copies in its own storage: a file of a remote that another app is asked to show, and a file that another app shared, until its upload has ended. They lay in the app's cache folder on shared storage, which was emptied when the main screen closed. On Android 9 and older, other apps with storage access can reach that folder.
 * 2027-01-01: upload both when a share holds two files of the same name. The second replaced the first; it now gets a number in its name, as in "photo (1).jpg".
+* 2027-01-01: do not upload a failed copy of a shared file. A copy that failed half way was still queued for upload when the destination was chosen before the copying had ended.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:
