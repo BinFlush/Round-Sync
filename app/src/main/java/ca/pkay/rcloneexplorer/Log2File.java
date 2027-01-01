@@ -17,6 +17,8 @@ import java.util.Date;
 public class Log2File {
 
     private static final String TAG = "Log2File";
+    // The log file starts anew when it has grown past this size.
+    private static final long MAX_LOG_BYTES = 10L * 1024 * 1024;
     private Context context;
 
     public Log2File(Context context) {
@@ -48,8 +50,7 @@ public class Log2File {
     }
 
     private void clearLogsIfTooBif(File logFile) {
-        int fileSize = Integer.parseInt(String.valueOf(logFile.length() / 1024));
-        if (fileSize > 10000000) { // 10 MB
+        if (logFile.length() > MAX_LOG_BYTES) {
             logFile.delete();
         }
     }
