@@ -38,6 +38,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: close the receiver for the phone's start message to other apps. It sets the schedules again after a restart. Every app could send to it, and a message without an action made it fail.
 * 2027-01-01: write into the manifest for every component whether other apps may start it. Fourteen had no such entry: thirteen were closed only by Android's default for a component without an intent filter, one by the manifest of the WorkManager library. Of the app's own components only the main screen and the sharing screen are open.
 * 2027-01-01: remove the two actions with which the main screen started the import and the export of the configuration. Other apps could send them. Import and Export in the settings now close the settings screen, and the main screen that opened it carries them out. They are not shown when Android's own settings open that screen.
+* 2027-01-01: stop looking for an `rclone.conf` in the app's folder on shared storage. The app offered to import a file it found there. On Android 9 and older, other apps with storage access can reach that folder.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:

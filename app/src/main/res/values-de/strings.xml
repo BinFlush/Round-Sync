@@ -213,8 +213,6 @@
     <string name="refreshing_local_alias_remotes">Aktualisiere lokale Speicher…</string>
     <string name="pref_enable_local_alias_title">Speicher automatisch aktualisieren</string>
     <string name="pref_enable_local_alias_summary">Automatisch beim Starten der App lokal verfügbare Speicherorte aktualisieren</string>
-    <string name="config_use_external_question">Gefundene Konfiguration importieren?</string>
-    <string name="config_import_external_explain">Automatisch von %1$s importieren</string>
     <string name="pref_header_file_access">Dateizugriff</string>
     <string name="remote_properties_remote_name">Remote-Name</string>
     <string name="remote_properties_storage_usage">Speicherbelegung</string>

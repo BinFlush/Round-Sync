@@ -7,7 +7,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -149,15 +148,8 @@ public class RemotesFragment extends Fragment implements RemotesRecyclerViewAdap
             return view;
         }
         view.findViewById(R.id.empty_state_btn).setOnClickListener(v -> {
-            Uri externalConfig;
-            if(null != (externalConfig = rclone.searchExternalConfig())){
-                if (getActivity() != null) {
-                    ((MainActivity) getActivity()).askUseExternalConfig(externalConfig);
-                }
-            } else {
-                if (getActivity() != null) {
-                    ((MainActivity) getActivity()).importConfigFile();
-                }
+            if (getActivity() != null) {
+                ((MainActivity) getActivity()).importConfigFile();
             }
         });
 

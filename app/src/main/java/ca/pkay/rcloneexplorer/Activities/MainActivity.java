@@ -429,11 +429,8 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void startConfigImportFlow() {
-        Uri configUri;
         if (rclone.isConfigFileCreated()) {
             warnUserAboutOverwritingConfiguration();
-        } else if(null != (configUri = rclone.searchExternalConfig())) {
-            askUseExternalConfig(configUri);
         } else {
             importConfigFile();
         }
@@ -518,30 +515,10 @@ public class MainActivity extends AppCompatActivity
         builder.setMessage(R.string.config_file_lost_statement);
         builder.setPositiveButton(R.string.continue_statement, (dialogInterface, i) -> {
             dialogInterface.cancel();
-            Uri configUri;
-            if(null != (configUri = rclone.searchExternalConfig())){
-                askUseExternalConfig(configUri);
-            } else {
-                importConfigFile();
-            }
+            importConfigFile();
         });
         builder.setNegativeButton(R.string.cancel, (dialogInterface, i) -> dialogInterface.cancel());
         replaceConfigQuestion = builder.show();
-    }
-
-    public void askUseExternalConfig(final Uri uri) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(R.string.config_use_external_question);
-        builder.setMessage(context.getString(R.string.config_import_external_explain, uri.toString()));
-        builder.setPositiveButton(R.string.continue_statement, (dialogInterface, i) -> {
-            dialogInterface.cancel();
-            new CopyConfigFile().execute(uri);
-        });
-        builder.setNegativeButton(R.string.cancel, (dialogInterface, i) -> {
-            dialogInterface.cancel();
-            importConfigFile();
-        });
-        builder.show();
     }
 
     private void askForConfigPassword() {

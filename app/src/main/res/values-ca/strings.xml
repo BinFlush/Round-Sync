@@ -234,8 +234,6 @@
     <string name="refreshing_local_alias_remotes">Actualitzant els àlies locals dels remots…</string>
     <string name="pref_enable_local_alias_title">Actualitza les unitats locals</string>
     <string name="pref_enable_local_alias_summary">Actualitza automàticament l\'emmagatzematge local en iniciar</string>
-    <string name="config_use_external_question">Importo la configuració que he trobat?</string>
-    <string name="config_import_external_explain">Importa automàticament des de %1$s</string>
     <string name="pref_header_file_access">Accés als fitxers</string>
     <string name="remote_properties_remote_name">Nom del remot</string>
     <string name="remote_properties_storage_usage">Ús de l\'emmagatzematge</string>
