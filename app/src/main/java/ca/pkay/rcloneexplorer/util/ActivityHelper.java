@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
@@ -32,6 +33,32 @@ public class ActivityHelper {
     public static final int LIGHT = 2;
 
 
+
+    /**
+     * Reads the extras of an intent once and removes all of them if that
+     * fails. It is meant for the intent that starts a screen which other
+     * apps can start, as the first thing that the screen does.
+     *
+     * Another app can send extras that this app cannot unpack, for example
+     * an object of a class that only the other app has. Up to Android 12
+     * the first read unpacks every entry and throws for such extras,
+     * wherever it is made: in this app, or in Android's own Activity class
+     * when the screen stops or finishes (Android 8.1 to 12). From Android 13
+     * on an object or a list stays packed until it is read itself, and
+     * only that read throws.
+     *
+     * What Android reads before the screen's first line is out of this
+     * method's reach.
+     */
+    public static void dropUnreadableExtras(@NonNull Intent intent) {
+        try {
+            // Asking for any name starts the first read.
+            intent.hasExtra("");
+        } catch (RuntimeException e) {
+            intent.replaceExtras((Bundle) null);
+            FLog.w(TAG, "dropUnreadableExtras: the extras cannot be read", e);
+        }
+    }
 
     @SuppressLint("CheckResult")
     public static void tryStartActivity(Context context, Intent intent) {

@@ -10,6 +10,7 @@ import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.widget.Toast;
@@ -25,7 +26,6 @@ import androidx.fragment.app.FragmentTransaction;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +58,8 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        // Other apps start this screen, with what they want to share.
+        ActivityHelper.dropUnreadableExtras(getIntent());
         super.onCreate(savedInstanceState);
         ActivityHelper.applyTheme(this);
         setContentView(R.layout.activity_sharing);
@@ -72,9 +74,9 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         String type = intent.getType();
 
         if (Intent.ACTION_SEND.equals(action) && type != null) {
-            copyFile(intent);
+            copyFiles(sharedUris(intent, false));
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(action) && type != null) {
-            copyFiles(intent);
+            copyFiles(sharedUris(intent, true));
         } else {
             finish();
             return;
@@ -131,22 +133,73 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         new UploadTask(this, remote, path).execute();
     }
 
-    private void copyFile(Intent intent) {
-        Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-        if (uri == null) {
-            finish();
-        }
-        isDataReady = false;
-        new CopyFile(this, uri).execute();
-    }
-
-    private void copyFiles(Intent intent) {
-        ArrayList<Uri> uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
-        if (uris == null) {
-            finish();
-        }
+    private void copyFiles(ArrayList<Uri> uris) {
         isDataReady = false;
         new CopyFile(this, uris).execute();
+    }
+
+    /**
+     * What came with the share, entry by entry. The sending app fills this
+     * in, so the kind of every entry is checked. An entry that is not an
+     * address is null here, and the copy refuses it like any address it
+     * cannot use.
+     *
+     * @param several whether a list of addresses is expected, or a single one
+     */
+    @NonNull
+    private static ArrayList<Uri> sharedUris(@NonNull Intent intent, boolean several) {
+        Object shared = null;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                // Android 14 and newer check the class before they build the
+                // object.
+                if (several) {
+                    shared = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri.class);
+                } else {
+                    shared = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
+                }
+            } else {
+                Bundle extras = intent.getExtras();
+                if (extras != null) {
+                    shared = extras.get(Intent.EXTRA_STREAM);
+                }
+            }
+        } catch (RuntimeException e) {
+            // Extras that hold something this app cannot unpack.
+            FLog.w(TAG, "Can't read what was shared", e);
+        }
+        if (several) {
+            return listOfType(Uri.class, shared);
+        }
+        ArrayList<Uri> uris = new ArrayList<>();
+        uris.add(ofType(Uri.class, shared));
+        return uris;
+    }
+
+    /**
+     * @return the value, or null if it is not of the given type
+     */
+    @Nullable
+    static <T> T ofType(@NonNull Class<T> type, @Nullable Object value) {
+        return type.isInstance(value) ? type.cast(value) : null;
+    }
+
+    /**
+     * @return the entries of the list, with null in the place of every entry
+     * that is not of the given type. A value that is no list gives a list
+     * with the single entry null.
+     */
+    @NonNull
+    static <T> ArrayList<T> listOfType(@NonNull Class<T> type, @Nullable Object value) {
+        ArrayList<T> entries = new ArrayList<>();
+        if (value instanceof ArrayList) {
+            for (Object entry : (ArrayList<?>) value) {
+                entries.add(ofType(type, entry));
+            }
+        } else {
+            entries.add(null);
+        }
+        return entries;
     }
 
 
@@ -220,12 +273,6 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         private Context context;
         private ArrayList<Uri> uris;
 
-        CopyFile(Context context, Uri uri) {
-            this.context = context;
-            uris = new ArrayList<>();
-            uris.add(uri);
-        }
-
         CopyFile(Context context, ArrayList<Uri> uris) {
             this.context = context;
             this.uris = uris;
@@ -250,9 +297,12 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                     continue;
                 }
 
+                // The sending app answers the next two questions, the name and
+                // the content, and what it throws in doing so arrives here.
                 try {
                     fileName = resolveName(uri);
-                } catch (SecurityException e) {
+                } catch (Exception e) {
+                    FLog.w(TAG, "Can't get the name of %s", e, uri);
                     success = false;
                     continue;
                 }
@@ -279,7 +329,7 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                         out.write(buf, 0, len);
                     }
                     out.flush();
-                } catch (IOException e) {
+                } catch (Exception e) {
                     FLog.e(TAG, "Copy error: ", e);
                     success = false;
                 }

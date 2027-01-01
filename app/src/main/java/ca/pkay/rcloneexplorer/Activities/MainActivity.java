@@ -107,6 +107,8 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // This screen is the launcher, so every app can start it.
+        ActivityHelper.dropUnreadableExtras(getIntent());
         super.onCreate(savedInstanceState);
 
         ActivityHelper.applyTheme(this);
@@ -229,6 +231,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onNewIntent(Intent intent) {
+        ActivityHelper.dropUnreadableExtras(intent);
         super.onNewIntent(intent);
         setIntent(intent);
         // MainActivity is singleTop, so notification taps can arrive here instead of onCreate().
