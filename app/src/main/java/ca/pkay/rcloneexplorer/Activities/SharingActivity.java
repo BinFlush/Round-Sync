@@ -353,21 +353,27 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                 }
                 // A second file of the same name gets a number in its name.
                 File outFile = WorkingCopies.freeFile(copyDir, fileName);
+                boolean copied = false;
                 try (InputStream in = getContentResolver().openInputStream(uri);
                      FileOutputStream out = new FileOutputStream(outFile)) {
-                    if (null == in) {
-                        success = false;
-                        continue;
+                    if (null != in) {
+                        byte[] buf = new byte[4096];
+                        int len;
+                        while (!isCancelled() && (len = in.read(buf)) > 0) {
+                            out.write(buf, 0, len);
+                        }
+                        out.flush();
+                        copied = !isCancelled();
                     }
-                    uploadList.add(outFile.getAbsolutePath());
-                    byte[] buf = new byte[4096];
-                    int len;
-                    while (!isCancelled() && (len = in.read(buf)) > 0) {
-                        out.write(buf, 0, len);
-                    }
-                    out.flush();
                 } catch (Exception e) {
                     FLog.e(TAG, "Copy error: ", e);
+                    copied = false;
+                }
+                if (copied) {
+                    uploadList.add(outFile.getAbsolutePath());
+                } else {
+                    // A copy that was not read to the end is not uploaded.
+                    outFile.delete();
                     success = false;
                 }
             }
