@@ -5,7 +5,6 @@ buildscript {
     repositories {
         google()
         mavenCentral()
-        maven { url 'https://jitpack.io' }
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.8.0'
@@ -25,7 +24,27 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven { url "https://jitpack.io" }
+        // JitPack builds a library from its GitHub repository when the
+        // library is asked for. These three libraries are taken from it
+        // and from nowhere else, and nothing else is taken from it.
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url "https://jitpack.io"
+                    // No "-SNAPSHOT" version, which JitPack builds from
+                    // a branch: Gradle does not check such a version
+                    // against the list of checksums.
+                    mavenContent {
+                        releasesOnly()
+                    }
+                }
+            }
+            filter {
+                includeModule 'com.github.GrenderG', 'Toasty'
+                includeModule 'com.github.x0b', 'rfc3339parser'
+                includeModule 'com.github.AppIntro', 'AppIntro'
+            }
+        }
     }
 }
 

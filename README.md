@@ -41,6 +41,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2027-01-01: switch off Android's backup and device-to-device transfer for the app's data. That data holds the remotes with their logins. To move to a new phone, use "Export config" and "Import config".
 * 2027-01-01: give this copy version numbers of its own, starting at 0.1.0 with version code 440, and name the app files `squaresync`. Every build of this copy was version 2.6.1 with version code 430.
 * 2027-01-01: let rclone choose the port of its local server, and read the port from the line rclone writes at its start. The app picked a free port itself and passed the number on. The address of a thumbnail is now put together when the picture is fetched, from the server that runs at that moment.
+* 2027-01-01: check every downloaded library and build plugin against a SHA-256 checksum in `gradle/verification-metadata.xml`. Libraries were downloaded without checksums. JitPack is now a source for Toasty, rfc3339parser and AppIntro only; it was one for every library and for build plugins.
 
 ### Version numbers
 This copy counts its own versions, apart from Round Sync's.
@@ -48,6 +49,14 @@ This copy counts its own versions, apart from Round Sync's.
 * The name has three numbers, such as `0.1.0`. The middle one goes up when a release removes or changes something, the last one for fixes and library updates. While the first number is 0, anything may still change.
 * The version code goes up by 10 with every release and is never used twice. Its last digit tells the processor type of an app file.
 * A release is one commit that changes the two numbers in `app/build.gradle`. The tag `v` plus the name marks that commit.
+
+### Library checksums
+`gradle/verification-metadata.xml` lists SHA-256 checksums of the libraries and build plugins that Gradle downloads for a build. Gradle stops the build when one of them is not in the list or differs from its entry.
+
+* After a library or a build plugin gets a new version, the new entries are added with `./gradlew --write-verification-metadata sha256 assembleOssDebug assembleOssRelease lint testOssDebugUnitTest -x :rclone:buildAll`.
+* That command checks nothing. It adds entries and removes none, and a file that differs from its entry gets a second checksum there, marked `also-trust`. So the difference is read before it is committed. It holds new entries for the changed versions and nothing else: no changed checksum and no `also-trust` line.
+* When a build stops because a file differs from its entry, the list is not written anew before it is known why the file differs.
+* The list was written on Linux. A build on macOS or Windows downloads another `aapt2` file, which the same command adds.
 
 ## AB fork
 Personal fork with some newer patches merged.
