@@ -38,6 +38,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: check that a stream has started with Android's own HTTP client, and remove the OkHttp library. Only this check still used it.
 * 2026-12-31: give the thumbnail server a new secret and a new port every time it starts. It kept both for as long as a file list was open. The servers for thumbnails and for playing no longer list folders.
 * 2026-12-31: require Android 7 or newer. The app could be installed on Android 6, while the feature list below already said Android 7+.
+* 2027-01-01: switch off Android's backup and device-to-device transfer for the app's data. That data holds the remotes with their logins. To move to a new phone, use "Export config" and "Import config".
 
 ## AB fork
 Personal fork with some newer patches merged.
