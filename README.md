@@ -40,6 +40,7 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: require Android 7 or newer. The app could be installed on Android 6, while the feature list below already said Android 7+.
 * 2027-01-01: switch off Android's backup and device-to-device transfer for the app's data. That data holds the remotes with their logins. To move to a new phone, use "Export config" and "Import config".
 * 2027-01-01: give this copy version numbers of its own, starting at 0.1.0 with version code 440, and name the app files `squaresync`. Every build of this copy was version 2.6.1 with version code 430.
+* 2027-01-01: let rclone choose the port of its local server, and read the port from the line rclone writes at its start. The app picked a free port itself and passed the number on. The address of a thumbnail is now put together when the picture is fetched, from the server that runs at that moment.
 
 ### Version numbers
 This copy counts its own versions, apart from Round Sync's.

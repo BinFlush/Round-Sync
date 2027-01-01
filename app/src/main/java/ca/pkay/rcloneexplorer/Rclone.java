@@ -228,6 +228,23 @@ public class Rclone {
         SyncLog.error(context, "Rclone operation", logOutput);
     }
 
+    /**
+     * Writes output of rclone that was read elsewhere to the log file, if
+     * logging is switched on. As an error it also becomes an entry in the
+     * app's own log.
+     */
+    public void logOutput(@NonNull String logOutput, boolean asError) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        boolean isLoggingEnable = sharedPreferences.getBoolean(context.getString(R.string.pref_key_logs), false);
+        if (!isLoggingEnable) {
+            return;
+        }
+        log2File.log(logOutput);
+        if (asError) {
+            SyncLog.error(context, "Rclone operation", logOutput);
+        }
+    }
+
     @Nullable
     public List<FileItem> getDirectoryContent(RemoteItem remote, String path, boolean startAtRoot) {
         String remoteAndPath = remote.getName() + ":";
@@ -622,13 +639,18 @@ public class Rclone {
      * server hands out files, and neither folder listings nor folders as
      * zip files.
      *
+     * rclone takes a free port from the system and names it in a line of
+     * its error output. That line also holds the hidden path. The caller
+     * reads the error output with LocalServer.Output, which gives out the
+     * port and keeps that line out of the log.
+     *
      * @param hiddenPath the path that every address of the server starts
      *                   with, such as "/secret". It holds a secret, and the
      *                   server gives out nothing outside it.
      * @return the running rclone, or null if it was not started
      */
     @Nullable
-    public Process serve(int port, @NonNull RemoteItem remote, @Nullable String servePath,
+    public Process serve(@NonNull RemoteItem remote, @Nullable String servePath,
                          @Nullable String hiddenPath) {
         if (null == hiddenPath || hiddenPath.replace("/", "").isEmpty()) {
             // rclone would serve from the root, to every address
@@ -638,14 +660,18 @@ public class Rclone {
         String remoteName = remote.getName();
         String localRemotePath = (remote.isRemoteType(RemoteItem.LOCAL)) ? getLocalRemotePathPrefix(remote, context)  + "/" : "";
         String path = (servePath.compareTo("//" + remoteName) == 0) ? remoteName + ":" + localRemotePath : remoteName + ":" + localRemotePath + servePath;
-        String address = "127.0.0.1:" + String.valueOf(port);
+        // Port 0: the system gives rclone a free port at the moment rclone
+        // opens it, so no other app can take the port first.
+        String address = "127.0.0.1:0";
 
         // rclone prints its whole command line in verbose mode, and the
-        // hidden path is part of it. This server logs errors only (-q),
-        // also when logging is switched on, and has no log file.
+        // hidden path is part of it. This server is never run in verbose
+        // mode, also when logging is switched on, and has no log file. It
+        // is not run with -q either: rclone writes the line with its port
+        // at its normal log level.
         ArrayList<String> params = new ArrayList<>(Arrays.asList(
                 "serve", "http", "--addr", address, path, "--baseurl", hiddenPath,
-                "--disable-dir-list", "--disable-zip", "-q"));
+                "--disable-dir-list", "--disable-zip"));
 
         String[] env = getRcloneEnv();
         String[] command = createCommandWithOptions(params, false);
