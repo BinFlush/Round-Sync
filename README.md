@@ -39,6 +39,14 @@ This repository is a personal, modified copy of the AB fork described below, tak
 * 2026-12-31: give the thumbnail server a new secret and a new port every time it starts. It kept both for as long as a file list was open. The servers for thumbnails and for playing no longer list folders.
 * 2026-12-31: require Android 7 or newer. The app could be installed on Android 6, while the feature list below already said Android 7+.
 * 2027-01-01: switch off Android's backup and device-to-device transfer for the app's data. That data holds the remotes with their logins. To move to a new phone, use "Export config" and "Import config".
+* 2027-01-01: give this copy version numbers of its own, starting at 0.1.0 with version code 440, and name the app files `squaresync`. Every build of this copy was version 2.6.1 with version code 430.
+
+### Version numbers
+This copy counts its own versions, apart from Round Sync's.
+
+* The name has three numbers, such as `0.1.0`. The middle one goes up when a release removes or changes something, the last one for fixes and library updates. While the first number is 0, anything may still change.
+* The version code goes up by 10 with every release and is never used twice. Its last digit tells the processor type of an app file.
+* A release is one commit that changes the two numbers in `app/build.gradle`. The tag `v` plus the name marks that commit.
 
 ## AB fork
 Personal fork with some newer patches merged.
