@@ -143,6 +143,8 @@
     <string name="pref_share_log_title">Share log file</string>
     <string name="pref_share_log_summary">Pass the log file on to another app. The file can name your remotes, folders and files.</string>
     <string name="pref_share_log_empty">There is no log file yet</string>
+    <string name="pref_delete_log_title">Delete log file</string>
+    <string name="pref_delete_log_done">Log file deleted</string>
     <string name="notifications_pref_title">Notifications</string>
     <string name="open_notification_settings_title">More notification settings</string>
     <string name="open_notification_settings_summary">Open the settings to further change how we notify you!</string>

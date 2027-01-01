@@ -39,6 +39,11 @@ class LogPreferencesFragment : PreferenceFragmentCompat() {
             true
         }
 
+        findPreference<Preference>("TempKeyDeleteLog")?.setOnPreferenceClickListener {
+            deleteLogFile()
+            true
+        }
+
         val sigkill = findPreference<Preference>("TempKeySigquit") as ButtonPreference
         sigkill.setButtonText(getString(R.string.pref_send_sigquit_button))
         sigkill.setButtonOnClick {
@@ -76,6 +81,21 @@ class LogPreferencesFragment : PreferenceFragmentCompat() {
             arrayOf(ComponentName(context, SharingActivity::class.java))
         )
         ActivityHelper.tryStartActivity(context, chooser)
+    }
+
+    /**
+     * In the app's own storage the log file cannot be deleted with a file
+     * manager, so the settings offer it.
+     */
+    private fun deleteLogFile() {
+        val context = requireContext()
+        val logFile = Log2File.logFile(context)
+        val text = if (logFile.exists() && logFile.delete()) {
+            R.string.pref_delete_log_done
+        } else {
+            R.string.pref_share_log_empty
+        }
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
     }
 
     private fun sigquitAll() {
