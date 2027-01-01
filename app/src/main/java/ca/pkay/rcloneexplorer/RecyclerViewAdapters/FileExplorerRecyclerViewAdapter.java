@@ -2,6 +2,9 @@ package ca.pkay.rcloneexplorer.RecyclerViewAdapters;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,10 +19,14 @@ import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.load.model.GlideUrl;
-import com.bumptech.glide.load.model.Model;
+import com.bumptech.glide.request.Request;
+import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.RequestOptions;
+import com.bumptech.glide.request.target.Target;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -29,6 +36,7 @@ import java.util.List;
 import ca.pkay.rcloneexplorer.Items.FileItem;
 import ca.pkay.rcloneexplorer.Items.RemoteItem;
 import ca.pkay.rcloneexplorer.R;
+import ca.pkay.rcloneexplorer.Services.ThumbnailsLoadingService;
 
 public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileExplorerRecyclerViewAdapter.ViewHolder> {
 
@@ -46,6 +54,48 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
     private boolean wrapFileNames;
     private Context context;
     private long sizeLimit;
+    private final Handler mainThread = new Handler(Looper.getMainLooper());
+
+    // A thumbnail can be asked for at the moment its server starts. It
+    // finds no server, and the list's retryThumbnails() can come before
+    // that failure is reported. Such a request is started again here.
+    private final RequestListener<Drawable> startAgainWithServer = new RequestListener<Drawable>() {
+        @Override
+        public boolean onLoadFailed(@Nullable GlideException e, @Nullable Object model,
+                                    @NonNull final Target<Drawable> target, boolean isFirstResource) {
+            if (e != null && model instanceof PersistentGlideUrl
+                    && foundNoServer(e) && ((PersistentGlideUrl) model).hasServer()) {
+                final Request failed = target.getRequest();
+                // Not from inside this call: Glide does not allow it.
+                // And only if the view still holds the request that
+                // failed: its row can show another file by then.
+                mainThread.post(() -> {
+                    Request request = target.getRequest();
+                    if (request != null && request == failed
+                            && !request.isRunning() && !request.isComplete()) {
+                        request.begin();
+                    }
+                });
+            }
+            return false;
+        }
+
+        @Override
+        public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model,
+                                       Target<Drawable> target, @NonNull DataSource dataSource,
+                                       boolean isFirstResource) {
+            return false;
+        }
+    };
+
+    private static boolean foundNoServer(@NonNull GlideException e) {
+        for (Throwable cause : e.getRootCauses()) {
+            if (cause instanceof NoServerException) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public interface OnClickListener {
         void onFileClicked(FileItem fileItem);
@@ -53,7 +103,6 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
         void onFilesSelected();
         void onFileDeselected();
         void onFileOptionsClicked(View view, FileItem fileItem);
-        String[] getThumbnailServerParams();
     }
 
     public FileExplorerRecyclerViewAdapter(Context context, View emptyView, View noSearchResultsView, OnClickListener listener) {
@@ -106,20 +155,21 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
                         .centerCrop()
                         .diskCacheStrategy(DiskCacheStrategy.ALL)
                         .placeholder(R.drawable.ic_file);
-                String[] serverParams = listener.getThumbnailServerParams();
-                String hiddenPath = serverParams[0];
-                int serverPort = Integer.parseInt(serverParams[1]);
-                String url = "http://127.0.0.1:" + serverPort + "/" + hiddenPath + '/' + item.getPath();
                 Glide
                         .with(context)
-                        .load(new PersistentGlideUrl(url))
+                        .load(new PersistentGlideUrl(item.getRemote().getName(), item.getPath()))
                         .apply(glideOption)
                         .thumbnail(0.1f)
+                        .listener(startAgainWithServer)
                         .into(holder.fileIcon);
+                holder.thumbnailRequested = true;
 
             } else {
+                clearThumbnail(holder);
                 holder.fileIcon.setImageResource(R.drawable.ic_file);
             }
+        } else {
+            clearThumbnail(holder);
         }
 
         RemoteItem itemRemote = item.getRemote();
@@ -191,31 +241,86 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
         });
     }
 
-    private static class PersistentGlideUrl extends GlideUrl implements Model {
+    /**
+     * Takes back the request for a thumbnail, if this row's view has one.
+     * The view can come from a row that showed a thumbnail. That request
+     * must not go on, or it would put the other file's picture here.
+     */
+    private void clearThumbnail(ViewHolder holder) {
+        if (holder.thumbnailRequested) {
+            Glide.with(context).clear(holder.fileIcon);
+            holder.thumbnailRequested = false;
+        }
+    }
 
-        public PersistentGlideUrl(String url) {
-            super(url);
+    /**
+     * Asks again for the thumbnails that could not be loaded, for example
+     * because the server they come from had not started yet. Glide does
+     * the same by itself whenever the screen comes back.
+     */
+    public void retryThumbnails() {
+        Glide.with(context).resumeRequests();
+    }
+
+    /**
+     * Names the thumbnail of one file. It holds the remote and the path,
+     * and neither the port nor the secret of the server, which are new at
+     * every start of the server. Glide keeps such objects: it starts a
+     * request again later, and it hands an earlier object that is equal
+     * to its loader. So the server's address is looked up at the moment
+     * the picture is fetched, and the fetch fails while no server runs.
+     */
+    private static class PersistentGlideUrl extends GlideUrl {
+
+        private final String remoteName;
+        private final String path;
+
+        public PersistentGlideUrl(String remoteName, String path) {
+            // Never fetched from: see toURL(). It gives the cache key.
+            super("http://127.0.0.1/" + remoteName + '/' + path);
+            this.remoteName = remoteName;
+            this.path = path;
         }
 
+        // The remote and the path, as they stand in the address. A stored
+        // thumbnail is found again under it after the server has changed.
         @Override
         public String getCacheKey() {
             try {
-                URL url = super.toURL();
-                String path = url.getPath();
-                return path.substring(path.indexOf('/', 1));
+                return super.toURL().getPath();
             } catch (MalformedURLException e) {
                 return super.getCacheKey();
             }
         }
 
-        // The cache key leaves out port and secret, so two addresses of
-        // one file are equal and a stored thumbnail is found again. They
-        // are the same request only if the whole address is the same:
-        // Glide starts an earlier request again with the address it holds.
         @Override
-        public boolean isEquivalentTo(@Nullable Object other) {
-            return other instanceof PersistentGlideUrl
-                    && toStringUrl().equals(((PersistentGlideUrl) other).toStringUrl());
+        public URL toURL() throws MalformedURLException {
+            String server = ThumbnailsLoadingService.getAddress(remoteName);
+            if (server == null) {
+                throw new NoServerException();
+            }
+            return new GlideUrl(server + '/' + path).toURL();
+        }
+
+        boolean hasServer() {
+            return ThumbnailsLoadingService.getAddress(remoteName) != null;
+        }
+
+        @Override
+        public String toStringUrl() {
+            try {
+                return toURL().toString();
+            } catch (MalformedURLException e) {
+                return super.toStringUrl();
+            }
+        }
+    }
+
+    // A thumbnail was asked for while no server runs for its remote.
+    private static class NoServerException extends MalformedURLException {
+
+        NoServerException() {
+            super("no thumbnail server is running");
         }
     }
 
@@ -447,6 +552,8 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
         public final TextView interpunct;
         public final ImageButton fileOptions;
         public FileItem fileItem;
+        // Whether Glide was asked to load a thumbnail into fileIcon.
+        boolean thumbnailRequested;
 
         ViewHolder(View itemView) {
             super(itemView);

@@ -10,7 +10,6 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.util.Base64;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -33,10 +32,6 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -54,6 +49,7 @@ import ca.pkay.rcloneexplorer.Items.RemoteItem;
 import ca.pkay.rcloneexplorer.R;
 import ca.pkay.rcloneexplorer.Rclone;
 import ca.pkay.rcloneexplorer.RecyclerViewAdapters.FileExplorerRecyclerViewAdapter;
+import ca.pkay.rcloneexplorer.Services.LocalServer;
 import ca.pkay.rcloneexplorer.Services.ThumbnailsLoadingService;
 import ca.pkay.rcloneexplorer.util.FLog;
 import ca.pkay.rcloneexplorer.util.LargeParcel;
@@ -66,7 +62,8 @@ public class RemoteFolderPickerFragment extends Fragment implements   FileExplor
                                                                             BreadcrumbView.OnClickListener,
                                                                             SortDialog.OnClickListener,
                                                                             InputDialog.OnPositive,
-                                                                            GoToDialog.Callbacks {
+                                                                            GoToDialog.Callbacks,
+                                                                            LocalServer.ThumbnailScreen {
 
 
     private static final String TAG = "FileExplorerFragment";
@@ -106,8 +103,6 @@ public class RemoteFolderPickerFragment extends Fragment implements   FileExplor
     private boolean startAtRoot;
     private boolean goToDefaultSet;
     private Context context;
-    private String thumbnailServerAuth;
-    private int thumbnailServerPort;
     private boolean wrapFilenames;
     private SharedPreferences.OnSharedPreferenceChangeListener prefChangeListener;
 
@@ -272,8 +267,6 @@ public class RemoteFolderPickerFragment extends Fragment implements   FileExplor
         registerReceivers();
 
         if (showThumbnails) {
-            // A new secret and a new port every time the server is started.
-            initializeThumbnailParams();
             startThumbnailService();
         }
 
@@ -445,29 +438,17 @@ public class RemoteFolderPickerFragment extends Fragment implements   FileExplor
     private void startThumbnailService() {
         Intent serveIntent = new Intent(getContext(), ThumbnailsLoadingService.class);
         serveIntent.putExtra(ThumbnailsLoadingService.REMOTE_ARG, remote);
-        serveIntent.putExtra(ThumbnailsLoadingService.HIDDEN_PATH, thumbnailServerAuth);
-        serveIntent.putExtra(ThumbnailsLoadingService.SERVER_PORT, thumbnailServerPort);
+        serveIntent.putExtra(LocalServer.RESULT_RECEIVER, new LocalServer.StartedReceiver(this));
         tryStartService(context, serveIntent);
         isThumbnailsServiceRunning = true;
     }
 
-    private void initializeThumbnailParams() {
-        SecureRandom random = new SecureRandom();
-        byte[] values = new byte[16];
-        random.nextBytes(values);
-        thumbnailServerAuth = Base64.encodeToString(values, Base64.NO_PADDING | Base64.NO_WRAP | Base64.URL_SAFE);
-        thumbnailServerPort = allocatePort();
-    }
-
-    /**
-     * Asks the system for a port that is free on 127.0.0.1.
-     */
-    private static int allocatePort() {
-        try (ServerSocket serverSocket = new ServerSocket(0, 1, InetAddress.getByAddress(new byte[]{127, 0, 0, 1}))) {
-            serverSocket.setReuseAddress(true);
-            return serverSocket.getLocalPort();
-        } catch (IOException e) {
-            throw new IllegalStateException("No port available", e);
+    // The server needs a moment to start. A thumbnail that was asked for
+    // before that could not be loaded, and is asked for again.
+    @Override
+    public void onThumbnailServerStarted() {
+        if (isThumbnailsServiceRunning && recyclerViewAdapter != null) {
+            recyclerViewAdapter.retryThumbnails();
         }
     }
 
@@ -718,11 +699,6 @@ public class RemoteFolderPickerFragment extends Fragment implements   FileExplor
     public void onFileDeselected() {}
     @Override
     public void onFileOptionsClicked(View view, FileItem fileItem) {}
-
-    @Override
-    public String[] getThumbnailServerParams() {
-        return new String[]{thumbnailServerAuth + '/' + remote.getName(), String.valueOf(thumbnailServerPort)};
-    }
 
     @Override
     public void onBreadCrumbClicked(String path) {

@@ -18,7 +18,6 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -56,11 +55,8 @@ import com.leinardi.android.speeddial.SpeedDialView;
 import java.io.File;
 import java.io.IOException;
 import java.net.HttpURLConnection;
-import java.net.InetAddress;
 import java.net.Proxy;
-import java.net.ServerSocket;
 import java.net.URL;
-import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -88,6 +84,7 @@ import ca.pkay.rcloneexplorer.Items.Task;
 import ca.pkay.rcloneexplorer.R;
 import ca.pkay.rcloneexplorer.Rclone;
 import ca.pkay.rcloneexplorer.RecyclerViewAdapters.FileExplorerRecyclerViewAdapter;
+import ca.pkay.rcloneexplorer.Services.LocalServer;
 import ca.pkay.rcloneexplorer.Services.StreamingService;
 import ca.pkay.rcloneexplorer.Services.ThumbnailsLoadingService;
 import ca.pkay.rcloneexplorer.util.ActivityHelper;
@@ -107,7 +104,8 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                                                                 OpenAsDialog.OnClickListener,
                                                                 InputDialog.OnPositive,
                                                                 GoToDialog.Callbacks,
-                                                                SortDialog.OnClickListener {
+                                                                SortDialog.OnClickListener,
+                                                                LocalServer.ThumbnailScreen {
 
     public static final int STREAMING_INTENT_RESULT = 468;
     private static final String TAG = "FileExplorerFragment";
@@ -166,8 +164,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     private boolean startAtRoot;
     private boolean goToDefaultSet;
     private Context context;
-    private String thumbnailServerAuth;
-    private int thumbnailServerPort;
     private boolean wrapFilenames;
     private SharedPreferences.OnSharedPreferenceChangeListener prefChangeListener;
 
@@ -363,8 +359,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         registerReceivers();
 
         if (showThumbnails) {
-            // A new secret and a new port every time the server is started.
-            initializeThumbnailParams();
             startThumbnailService();
         }
 
@@ -685,33 +679,17 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     private void startThumbnailService() {
         Intent serveIntent = new Intent(getContext(), ThumbnailsLoadingService.class);
         serveIntent.putExtra(ThumbnailsLoadingService.REMOTE_ARG, remote);
-        serveIntent.putExtra(ThumbnailsLoadingService.HIDDEN_PATH, thumbnailServerAuth);
-        serveIntent.putExtra(ThumbnailsLoadingService.SERVER_PORT, thumbnailServerPort);
+        serveIntent.putExtra(LocalServer.RESULT_RECEIVER, new LocalServer.StartedReceiver(this));
         tryStartService(context, serveIntent);
         isThumbnailsServiceRunning = true;
     }
 
-    private void initializeThumbnailParams() {
-        thumbnailServerAuth = newSecret();
-        thumbnailServerPort = allocatePort();
-    }
-
-    private static String newSecret() {
-        SecureRandom random = new SecureRandom();
-        byte[] values = new byte[16];
-        random.nextBytes(values);
-        return Base64.encodeToString(values, Base64.NO_PADDING | Base64.NO_WRAP | Base64.URL_SAFE);
-    }
-
-    /**
-     * Asks the system for a port that is free on 127.0.0.1.
-     */
-    private static int allocatePort() {
-        try (ServerSocket serverSocket = new ServerSocket(0, 1, InetAddress.getByAddress(new byte[]{127, 0, 0, 1}))) {
-            serverSocket.setReuseAddress(true);
-            return serverSocket.getLocalPort();
-        } catch (IOException e) {
-            throw new IllegalStateException("No port available", e);
+    // The server needs a moment to start. A thumbnail that was asked for
+    // before that could not be loaded, and is asked for again.
+    @Override
+    public void onThumbnailServerStarted() {
+        if (isThumbnailsServiceRunning && recyclerViewAdapter != null) {
+            recyclerViewAdapter.retryThumbnails();
         }
     }
 
@@ -1217,11 +1195,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     @Override
     public void onFileOptionsClicked(View view, FileItem fileItem) {
         showFileMenu(view, fileItem);
-    }
-
-    @Override
-    public String[] getThumbnailServerParams() {
-        return new String[]{thumbnailServerAuth + '/' + remote.getName(), String.valueOf(thumbnailServerPort)};
     }
 
     private void showFileMenu(View view, final FileItem fileItem) {
@@ -1817,6 +1790,9 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         private Intent serveIntent;
         private FileItem fileItem;
         private Intent intent;
+        // Told by the service where the server is, and when rclone has
+        // ended or is being stopped.
+        private final LocalServer.StreamReceiver stream = new LocalServer.StreamReceiver();
 
         StreamTask() {
             this(-1);
@@ -1845,22 +1821,32 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                 return false;
             }
             fileItem = fileItems[0];
-            int port = allocatePort();
-            // A new secret for every stream. The server gives out the file
-            // only at addresses that start with it.
-            String secret = newSecret();
             serveIntent = new Intent(context, StreamingService.class);
             serveIntent.putExtra(StreamingService.SERVE_PATH_ARG, fileItem.getPath());
             serveIntent.putExtra(StreamingService.REMOTE_ARG, remote);
-            serveIntent.putExtra(StreamingService.SERVE_PORT, port);
-            serveIntent.putExtra(StreamingService.HIDDEN_PATH, secret);
+            serveIntent.putExtra(LocalServer.RESULT_RECEIVER, stream);
             // GH-87: Release old stream
             context.stopService(new Intent(context, StreamingService.class));
             tryStartService(context, serveIntent);
 
-            Uri uri = Uri.parse("http://127.0.0.1:" + port)
+            long waitTime = 30 * 1000;
+            long startOfWait = System.nanoTime();
+            String address = null;
+            try {
+                address = stream.awaitAddress(waitTime);
+            } catch (InterruptedException e) {
+                // handled below as a server that did not start
+            }
+            if (address == null) {
+                FLog.w(TAG, "doInBackground: the streaming server did not start");
+                return false;
+            }
+            waitTime -= (System.nanoTime() - startOfWait) / 1000000;
+
+            // The address already holds the port that rclone took and the
+            // secret of this stream.
+            Uri uri = Uri.parse(address)
                     .buildUpon()
-                    .appendPath(secret)
                     .appendPath(fileItem.getName())
                     .build();
 
@@ -1884,9 +1870,10 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
 
             int code = -1;
 
-            long waitTime = 30 * 1000;
             boolean available = false;
-            while (waitTime > 0) {
+            // Not once rclone has ended or is being stopped: its port is
+            // free for others then, or soon will be.
+            while (waitTime > 0 && !stream.hasEnded()) {
                 long waitStart = System.nanoTime();
                 HttpURLConnection connection = null;
                 try {
@@ -1899,6 +1886,10 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                     connection.setConnectTimeout(10 * 1000);
                     connection.setReadTimeout(10 * 1000);
                     connection.setInstanceFollowRedirects(false);
+                    // A connection of its own for every try: a request on
+                    // a connection that was used before is sent a second
+                    // time if that connection turns out to be gone.
+                    connection.setRequestProperty("Connection", "close");
                     code = connection.getResponseCode();
 
                     if(BuildConfig.DEBUG) {
@@ -1929,7 +1920,7 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                 long actualWait = (waitEnd - waitStart) / 1000000;
                 waitTime -= actualWait;
             }
-            return available;
+            return available && !stream.hasEnded();
         }
 
         @Override
@@ -1947,7 +1938,9 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                 return;
             }
             Dialogs.dismissSilently(loadingDialog);
-            if(success) {
+            // No player is opened once rclone has ended or is being
+            // stopped: soon nothing of this app listens at the address.
+            if(success && !stream.hasEnded()) {
                 Activity activity = getActivity();
                 if (null == activity) {
                     return;
