@@ -49,6 +49,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: start the log file anew at 10 MB, as the comment at that line said. The code compared the size in kilobytes with 10000000, so the limit was about 10 GB.
 * 2027-01-01: add "Delete log file" to the logging settings. In the app's own storage the log file cannot be deleted with a file manager.
 * 2027-01-01: fetch thumbnails with a loader of the app's own, which asks the server on the phone directly, follows no redirect and keeps the address out of the errors that Glide writes to the system log. The address holds the server's secret, the remote's name and the file's path. Glide's loader left the choice of a proxy to the system, and Android's code sends a request for 127.0.0.1 to a proxy that has no bypass list. A `#`, `?` or `%` in a file's name is now escaped in the address.
+* 2027-01-01: set Glide's log level so that it no longer writes a line to the system log for a load that fails. That line holds what was asked for, which for a picture on the phone is the file's path.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:
