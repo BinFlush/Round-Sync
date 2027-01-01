@@ -49,7 +49,8 @@ public class ThumbnailsLoadingService extends IntentService {
      *
      * @return the address with its secret and without a slash at its end,
      *         such as "http://127.0.0.1:43210/secret/remote", or null
-     *         while no server runs for this remote
+     *         while no server runs for this remote. The remote's name
+     *         stands in it as {@link LocalServer#encodePath} writes it.
      */
     @Nullable
     public static String getAddress(@NonNull String remoteName) {
@@ -94,7 +95,7 @@ public class ThumbnailsLoadingService extends IntentService {
             int port = output.readPort();
             synchronized (this) {
                 if (port > 0 && !stopped) {
-                    server = new Server(remote.getName(), "http://127.0.0.1:" + port + hiddenPath);
+                    server = new Server(remote.getName(), LocalServer.address(port, hiddenPath));
                     RUNNING.set(server);
                     // The list that started the server now asks for the
                     // thumbnails it could not load before.

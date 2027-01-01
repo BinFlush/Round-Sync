@@ -22,21 +22,18 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
-import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.request.Request;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.target.Target;
 
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
 import ca.pkay.rcloneexplorer.Items.FileItem;
 import ca.pkay.rcloneexplorer.Items.RemoteItem;
 import ca.pkay.rcloneexplorer.R;
-import ca.pkay.rcloneexplorer.Services.ThumbnailsLoadingService;
+import ca.pkay.rcloneexplorer.Services.Thumbnail;
 
 public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileExplorerRecyclerViewAdapter.ViewHolder> {
 
@@ -63,8 +60,8 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
         @Override
         public boolean onLoadFailed(@Nullable GlideException e, @Nullable Object model,
                                     @NonNull final Target<Drawable> target, boolean isFirstResource) {
-            if (e != null && model instanceof PersistentGlideUrl
-                    && foundNoServer(e) && ((PersistentGlideUrl) model).hasServer()) {
+            if (e != null && model instanceof Thumbnail
+                    && foundNoServer(e) && ((Thumbnail) model).hasServer()) {
                 final Request failed = target.getRequest();
                 // Not from inside this call: Glide does not allow it.
                 // And only if the view still holds the request that
@@ -90,7 +87,7 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
 
     private static boolean foundNoServer(@NonNull GlideException e) {
         for (Throwable cause : e.getRootCauses()) {
-            if (cause instanceof NoServerException) {
+            if (Thumbnail.foundNoServer(cause)) {
                 return true;
             }
         }
@@ -157,7 +154,7 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
                         .placeholder(R.drawable.ic_file);
                 Glide
                         .with(context)
-                        .load(new PersistentGlideUrl(item.getRemote().getName(), item.getPath()))
+                        .load(new Thumbnail(item.getRemote().getName(), item.getPath()))
                         .apply(glideOption)
                         .thumbnail(0.1f)
                         .listener(startAgainWithServer)
@@ -260,68 +257,6 @@ public class FileExplorerRecyclerViewAdapter extends RecyclerView.Adapter<FileEx
      */
     public void retryThumbnails() {
         Glide.with(context).resumeRequests();
-    }
-
-    /**
-     * Names the thumbnail of one file. It holds the remote and the path,
-     * and neither the port nor the secret of the server, which are new at
-     * every start of the server. Glide keeps such objects: it starts a
-     * request again later, and it hands an earlier object that is equal
-     * to its loader. So the server's address is looked up at the moment
-     * the picture is fetched, and the fetch fails while no server runs.
-     */
-    private static class PersistentGlideUrl extends GlideUrl {
-
-        private final String remoteName;
-        private final String path;
-
-        public PersistentGlideUrl(String remoteName, String path) {
-            // Never fetched from: see toURL(). It gives the cache key.
-            super("http://127.0.0.1/" + remoteName + '/' + path);
-            this.remoteName = remoteName;
-            this.path = path;
-        }
-
-        // The remote and the path, as they stand in the address. A stored
-        // thumbnail is found again under it after the server has changed.
-        @Override
-        public String getCacheKey() {
-            try {
-                return super.toURL().getPath();
-            } catch (MalformedURLException e) {
-                return super.getCacheKey();
-            }
-        }
-
-        @Override
-        public URL toURL() throws MalformedURLException {
-            String server = ThumbnailsLoadingService.getAddress(remoteName);
-            if (server == null) {
-                throw new NoServerException();
-            }
-            return new GlideUrl(server + '/' + path).toURL();
-        }
-
-        boolean hasServer() {
-            return ThumbnailsLoadingService.getAddress(remoteName) != null;
-        }
-
-        @Override
-        public String toStringUrl() {
-            try {
-                return toURL().toString();
-            } catch (MalformedURLException e) {
-                return super.toStringUrl();
-            }
-        }
-    }
-
-    // A thumbnail was asked for while no server runs for its remote.
-    private static class NoServerException extends MalformedURLException {
-
-        NoServerException() {
-            super("no thumbnail server is running");
-        }
     }
 
     @Override

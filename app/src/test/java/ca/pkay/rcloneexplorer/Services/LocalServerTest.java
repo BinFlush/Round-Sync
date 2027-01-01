@@ -242,4 +242,65 @@ public class LocalServerTest {
     public void refusesAnEmptySecret() {
         new LocalServer.Output(new ByteArrayInputStream(new byte[0]), "");
     }
+
+    @Test
+    public void escapesTheHiddenPathInAnAddress() {
+        assertEquals("http://127.0.0.1:43210/" + SECRET + "/nas",
+                LocalServer.address(43210, "/" + SECRET + "/nas"));
+        assertEquals("http://127.0.0.1:43210/" + SECRET + "/my%20nas%20%C3%A6",
+                LocalServer.address(43210, "/" + SECRET + "/my nas \u00e6"));
+    }
+
+    // What Go leaves as it is in the path of an address (net/url, Go 1.26).
+    private static final String PLAIN_IN_A_PATH =
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.~$&+,/:;=@";
+
+    @Test
+    public void leavesInAPathWhatGoLeaves() {
+        assertEquals(PLAIN_IN_A_PATH, LocalServer.encodePath(PLAIN_IN_A_PATH));
+        assertEquals("/" + SECRET + "/nas/holiday/picture.jpg",
+                LocalServer.encodePath("/" + SECRET + "/nas/holiday/picture.jpg"));
+        assertEquals("", LocalServer.encodePath(""));
+    }
+
+    @Test
+    public void escapesEveryOtherCharacterOfAscii() {
+        int escaped = 0;
+        for (char c = 0; c < 128; c++) {
+            String expected = PLAIN_IN_A_PATH.indexOf(c) >= 0
+                    ? String.valueOf(c) : String.format("%%%02X", (int) c);
+            assertEquals(expected, LocalServer.encodePath(String.valueOf(c)));
+            if (expected.length() == 3) {
+                escaped++;
+            }
+        }
+        assertEquals(128 - 75, escaped);
+    }
+
+    // Not escaped, these would end the path of an address or change it.
+    @Test
+    public void escapesWhatEndsOrChangesAPath() {
+        assertEquals("a%23b%3Fc%25d", LocalServer.encodePath("a#b?c%d"));
+        assertEquals("100%25.jpg", LocalServer.encodePath("100%.jpg"));
+        assertEquals("%2520", LocalServer.encodePath("%20"));
+    }
+
+    // An address may hold these as they are, but Go escapes them.
+    @Test
+    public void escapesTheMarksThatGoEscapes() {
+        assertEquals("%21%27%28%29%2A", LocalServer.encodePath("!'()*"));
+        assertEquals("%22%3C%3E%5B%5C%5D%5E%60%7B%7C%7D", LocalServer.encodePath("\"<>[\\]^`{|}"));
+        assertEquals("%00%09%0A%0D%7F", LocalServer.encodePath("\u0000\t\n\r\u007f"));
+    }
+
+    @Test
+    public void escapesASpaceAndEveryByteBeyondAscii() {
+        assertEquals("/" + SECRET + "/my%20nas", LocalServer.encodePath("/" + SECRET + "/my nas"));
+        // i with an acute accent: two bytes
+        assertEquals("M%C3%ADn%20NAS", LocalServer.encodePath("M\u00edn NAS"));
+        // two Chinese characters: three bytes each
+        assertEquals("%E5%9B%BE%E7%89%87.jpg", LocalServer.encodePath("\u56fe\u7247.jpg"));
+        // a camera sign: four bytes
+        assertEquals("%F0%9F%93%B7.jpg", LocalServer.encodePath("\ud83d\udcf7.jpg"));
+    }
 }

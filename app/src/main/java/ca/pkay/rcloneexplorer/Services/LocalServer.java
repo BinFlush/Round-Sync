@@ -65,6 +65,11 @@ public final class LocalServer {
      */
     public static final String ADDRESS = "ca.pkay.rcexplorer.LocalServer.ADDRESS";
 
+    // What stands unescaped in the path of an address, besides the letters
+    // and digits of ASCII.
+    private static final String PLAIN_IN_PATH = "-_.~$&+,/:;=@";
+    private static final char[] HEX = "0123456789ABCDEF".toCharArray();
+
     private LocalServer() {
     }
 
@@ -86,6 +91,45 @@ public final class LocalServer {
         byte[] values = new byte[16];
         new SecureRandom().nextBytes(values);
         return Base64.encodeToString(values, Base64.NO_PADDING | Base64.NO_WRAP | Base64.URL_SAFE);
+    }
+
+    /**
+     * @param port       the port that rclone's server listens on
+     * @param hiddenPath the path that the server was started with: a slash,
+     *                   the secret and what follows it
+     * @return the server's address, without a slash at its end
+     */
+    @NonNull
+    static String address(int port, @NonNull String hiddenPath) {
+        return "http://127.0.0.1:" + port + encodePath(hiddenPath);
+    }
+
+    /**
+     * Writes a path as it stands in an address of rclone's server: every
+     * byte of its UTF-8 form as %XX, except the letters and digits of
+     * ASCII and - _ . ~ $ & + , / : ; = @
+     *
+     * These are the characters that Go, which rclone is written in, leaves
+     * as they are in the path of an address (net/url in Go 1.26). It has
+     * to be this set and no other. When a path arrives escaped in another
+     * way, Go keeps it as it was sent beside its plain form, and rclone's
+     * server then looks for its hidden path in both. The hidden path of
+     * the thumbnail server ends with the remote's name, and a name with a
+     * space or a letter beyond ASCII is not found in what was sent.
+     */
+    @NonNull
+    static String encodePath(@NonNull String path) {
+        StringBuilder encoded = new StringBuilder(path.length() + 16);
+        for (byte b : path.getBytes(StandardCharsets.UTF_8)) {
+            int c = b & 0xff;
+            if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+                    || PLAIN_IN_PATH.indexOf(c) >= 0) {
+                encoded.append((char) c);
+            } else {
+                encoded.append('%').append(HEX[c >> 4]).append(HEX[c & 15]);
+            }
+        }
+        return encoded.toString();
     }
 
     /**
