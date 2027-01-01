@@ -224,8 +224,6 @@
     <string name="refreshing_local_alias_remotes">正在刷新本地存储…</string>
     <string name="pref_enable_local_alias_title">刷新本地驱动器</string>
     <string name="pref_enable_local_alias_summary">启动时自动更新本地存储</string>
-    <string name="config_use_external_question">导入找到的配置?</string>
-    <string name="config_import_external_explain">从 %1$s 自动导入</string>
     <string name="pref_header_file_access">文件访问</string>
     <string name="remote_properties_remote_name">远端名称</string>
     <string name="remote_properties_storage_usage">存储使用情况</string>

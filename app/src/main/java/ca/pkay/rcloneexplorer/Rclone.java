@@ -1310,18 +1310,6 @@ public class Rclone {
         return file.exists();
     }
 
-    // on all devices, look under ./Android/data/ca.pkay.rcloneexplorer/files/rclone.conf
-    public Uri searchExternalConfig(){
-        File[] extDir = context.getExternalFilesDirs(null);
-        for(File dir : extDir){
-            File file = new File(dir + "/rclone.conf");
-            if(file.exists() && isValidConfig(file.getAbsolutePath())){
-                return Uri.fromFile(file);
-            }
-        }
-        return null;
-    }
-
     public File getFileFromZip(Uri uri, String target, File targetfile) throws IOException {
 
         // The exact cause of the NPE is unknown, but the effect is the same
