@@ -35,7 +35,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
@@ -87,6 +86,7 @@ import ca.pkay.rcloneexplorer.Services.ThumbnailsLoadingService;
 import ca.pkay.rcloneexplorer.util.ActivityHelper;
 import ca.pkay.rcloneexplorer.util.FLog;
 import ca.pkay.rcloneexplorer.util.LargeParcel;
+import ca.pkay.rcloneexplorer.util.WorkingCopies;
 import ca.pkay.rcloneexplorer.workmanager.EphemeralTaskManager;
 import ca.pkay.rcloneexplorer.workmanager.SyncManager;
 import de.felixnuesse.ui.BreadcrumbView;
@@ -1696,11 +1696,18 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         protected Boolean doInBackground(FileItem... fileItems) {
             FileItem fileItem = fileItems[0];
             mimeType = fileItem.getMimeType();
-            File[] extCacheDirs = ContextCompat.getExternalCacheDirs(context);
-            if (extCacheDirs.length < 1) {
+            // The copy for the other app lies in the app's own cache. The
+            // other app reads it through the file provider.
+            File openedDir = WorkingCopies.openedDir(context);
+            if (openedDir == null) {
                 return false;
             }
-            String saveLocation = extCacheDirs[0].getAbsolutePath();
+            // The name comes from the remote's listing.
+            if (!WorkingCopies.isPlainFileName(fileItem.getName())) {
+                FLog.w(TAG, "DownloadAndOpen/doInBackground: not a plain file name");
+                return false;
+            }
+            String saveLocation = openedDir.getAbsolutePath();
 
             fileLocation = saveLocation + "/" + fileItem.getName();
 

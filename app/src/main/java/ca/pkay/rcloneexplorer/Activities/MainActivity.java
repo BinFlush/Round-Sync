@@ -78,6 +78,8 @@ import ca.pkay.rcloneexplorer.util.ActivityHelper;
 import ca.pkay.rcloneexplorer.util.FLog;
 import ca.pkay.rcloneexplorer.util.PermissionManager;
 import ca.pkay.rcloneexplorer.util.SharedPreferencesUtil;
+import ca.pkay.rcloneexplorer.util.WorkingCopies;
+import ca.pkay.rcloneexplorer.workmanager.EphemeralTaskManager;
 import es.dmoral.toasty.Toasty;
 import java9.util.stream.Stream;
 
@@ -123,6 +125,10 @@ public class MainActivity extends AppCompatActivity
 
 
         context = this;
+        // Empties the folder of files that another app was asked to show,
+        // and removes share folders that an earlier run left behind.
+        WorkingCopies.clearOpened(this);
+        EphemeralTaskManager.Companion.removeLeftoverShares(this);
         drawerPinnedRemoteIds = new HashMap<>();
         availableDrawerPinnedRemoteId = 2;
         setContentView(R.layout.activity_main);
@@ -327,14 +333,8 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // TODO: document deletion on exit
-        File dir = getExternalCacheDir();
-        if (dir != null && dir.isDirectory()) {
-            String[] children = dir.list();
-            for (String aChildren : children) {
-                new File(dir, aChildren).delete();
-            }
-        }
+        // The copies of files that another app was asked to show.
+        WorkingCopies.clearOpened(this);
     }
 
     @Override

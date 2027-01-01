@@ -13,6 +13,8 @@ import androidx.annotation.StringRes
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.preference.PreferenceManager
 import androidx.work.ForegroundInfo
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import ca.pkay.rcloneexplorer.Items.FileItem
@@ -25,6 +27,7 @@ import ca.pkay.rcloneexplorer.notifications.support.StatusObject
 import ca.pkay.rcloneexplorer.util.FLog
 import ca.pkay.rcloneexplorer.util.SyncLog
 import ca.pkay.rcloneexplorer.util.WifiConnectivitiyUtil
+import ca.pkay.rcloneexplorer.util.WorkingCopies
 import de.felixnuesse.extract.extensions.tag
 import de.felixnuesse.extract.notifications.implementations.DownloadWorkerNotification
 import org.json.JSONException
@@ -33,6 +36,7 @@ import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
 import java.io.InterruptedIOException
+import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 import android.util.Log
 import de.felixnuesse.extract.notifications.implementations.DeleteWorkerNotification
@@ -86,6 +90,45 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
     private var mTitle: String = mNotificationManager?.initialTitle ?: ""
 
     override fun doWork(): Result {
+        try {
+            return runTask()
+        } finally {
+            removeSharedCopy()
+        }
+    }
+
+    /**
+     * A file that another app shared is uploaded from a copy in the app's
+     * own storage. When this work has come to its end, the copy has done
+     * its part. Work that the system stopped keeps it: WorkManager starts
+     * such work again.
+     */
+    private fun removeSharedCopy() {
+        if (inputData.getString(EPHEMERAL_TYPE) != Type.UPLOAD.name) {
+            return
+        }
+        if (isStopped && !wasCancelled()) {
+            return
+        }
+        WorkingCopies.deleteShared(mContext, inputData.getString(UPLOAD_FILE))
+    }
+
+    /**
+     * Here work is stopped for two reasons: the system stops it and starts
+     * it again later, or it was cancelled, with the button of its
+     * notification, and does not run again. WorkManager (read in 2.9.0)
+     * notes a cancel before it stops the worker.
+     */
+    private fun wasCancelled(): Boolean {
+        return try {
+            val info = WorkManager.getInstance(mContext).getWorkInfoById(id).get(10, TimeUnit.SECONDS)
+            info?.state == WorkInfo.State.CANCELLED
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun runTask(): Result {
 
         registerBroadcastReceivers()
 
