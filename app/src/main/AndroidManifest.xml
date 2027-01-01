@@ -50,6 +50,12 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The launcher shortcuts to a remote start the main screen by this name.
+             AppShortcutsHelper holds the same name. -->
+        <activity-alias
+            android:name="ca.pkay.rcloneexplorer.Activities.RemoteShortcut"
+            android:exported="false"
+            android:targetActivity=".Activities.MainActivity" />
         <activity
             android:name=".Activities.ShortcutServiceActivity"
             android:exported="false"

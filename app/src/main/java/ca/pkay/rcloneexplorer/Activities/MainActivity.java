@@ -173,7 +173,8 @@ public class MainActivity extends AppCompatActivity
             } else {
                 startRemotesFragment();
             }
-        } else if (bundle != null && bundle.containsKey(AppShortcutsHelper.APP_SHORTCUT_REMOTE_NAME)) {
+        } else if (AppShortcutsHelper.isRemoteShortcut(intent)
+                && bundle != null && bundle.containsKey(AppShortcutsHelper.APP_SHORTCUT_REMOTE_NAME)) {
             String remoteName = bundle.getString(AppShortcutsHelper.APP_SHORTCUT_REMOTE_NAME);
             RemoteItem remoteItem = rclone.getRemoteItemFromName(remoteName);
             if (remoteItem != null) {
