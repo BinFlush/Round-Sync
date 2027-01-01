@@ -3,6 +3,9 @@ package ca.pkay.rcloneexplorer;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.AsyncTask;
+
+import androidx.annotation.NonNull;
+
 import ca.pkay.rcloneexplorer.util.FLog;
 
 import java.io.File;
@@ -20,9 +23,18 @@ public class Log2File {
         this.context = context;
     }
 
+    /**
+     * The log file. It lies in the app's own storage, which other apps
+     * cannot read. The logging settings can pass it on to another app; the
+     * file provider hands out files of this folder for that.
+     */
+    @NonNull
+    public static File logFile(@NonNull Context context) {
+        return new File(new File(context.getFilesDir(), "logs"), "log.txt");
+    }
+
     public void log(String message) {
-        File path = context.getExternalFilesDir("logs");
-        File logFile = new File(path, "log.txt");
+        File logFile = logFile(context);
 
         clearLogsIfTooBif(logFile);
 
@@ -54,6 +66,10 @@ public class Log2File {
         @Override
         protected Void doInBackground(Void... voids) {
             try {
+                File folder = logFile.getParentFile();
+                if (folder != null) {
+                    folder.mkdirs();
+                }
                 FileOutputStream stream = new FileOutputStream(logFile, true);
                 stream.write(logMessage.getBytes());
                 stream.close();

@@ -5,4 +5,9 @@
     <cache-path
         name="opened"
         path="opened/" />
+    <!-- The log file, for "Share log file" in the settings. Log2File holds
+         the folder's name. -->
+    <files-path
+        name="logs"
+        path="logs/" />
 </paths>
