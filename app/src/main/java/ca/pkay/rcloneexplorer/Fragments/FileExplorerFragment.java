@@ -7,8 +7,6 @@ import static ca.pkay.rcloneexplorer.util.ActivityHelper.tryStartService;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -70,7 +68,6 @@ import ca.pkay.rcloneexplorer.Dialogs.Dialogs;
 import ca.pkay.rcloneexplorer.Dialogs.FilePropertiesDialog;
 import ca.pkay.rcloneexplorer.Dialogs.GoToDialog;
 import ca.pkay.rcloneexplorer.Dialogs.InputDialog;
-import ca.pkay.rcloneexplorer.Dialogs.LinkDialog;
 import ca.pkay.rcloneexplorer.Dialogs.LoadingDialog;
 import ca.pkay.rcloneexplorer.Dialogs.OpenAsDialog;
 import ca.pkay.rcloneexplorer.Dialogs.SortDialog;
@@ -151,7 +148,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     private SpeedDialView fab;
     private MenuItem menuSelectAll;
     private MenuItem menuGoTo;
-    private MenuItem menuLink;
     private MenuItem menuEmptyTrash;
     private Boolean isDarkTheme;
     private Boolean isSearchMode;
@@ -573,14 +569,10 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         inflater.inflate(R.menu.file_explorer_folder_menu, menu);
         menuSelectAll = menu.findItem(R.id.action_select_all);
         menuGoTo = menu.findItem(R.id.action_go_to);
-        menuLink = menu.findItem(R.id.action_link);
         menuEmptyTrash = menu.findItem(R.id.action_empty_trash);
 
         if (!remote.hasTrashCan()) {
             menu.findItem(R.id.action_empty_trash).setVisible(false);
-        }
-        if (!remote.hasLinkSupport()) {
-            menu.findItem(R.id.action_link).setVisible(false);
         }
         if (!remote.isRemoteType(RemoteItem.SFTP)) {
             menu.findItem(R.id.action_go_to).setVisible(false);
@@ -595,7 +587,7 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     }
 
     private void setOptionsMenuVisibility(boolean setVisible) {
-        if (menuSelectAll == null || menuGoTo == null || menuLink == null || menuEmptyTrash == null) {
+        if (menuSelectAll == null || menuGoTo == null || menuEmptyTrash == null) {
             return;
         }
 
@@ -603,9 +595,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             menuSelectAll.setVisible(false);
         } else {
             menuSelectAll.setVisible(true);
-        }
-        if (!remote.isCrypt()) {
-            menuLink.setVisible(setVisible);
         }
         if (remote.hasTrashCan()) {
             menuEmptyTrash.setVisible(setVisible);
@@ -628,9 +617,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                 return true;
             case R.id.action_empty_trash:
                 emptyTrash();
-                return true;
-            case R.id.action_link:
-                new LinkTask().execute(directoryObject.getCurrentPath());
                 return true;
             case R.id.action_sync:
                 showSyncDialog(directoryObject.getCurrentPath());
@@ -1223,9 +1209,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                 case R.id.action_delete:
                     deleteFiles(Collections.singletonList(fileItem));
                     break;
-                case R.id.action_link:
-                    new LinkTask().execute(fileItem.getPath());
-                    break;
                 case R.id.action_sync:
                     showSyncDialog(fileItem.getPath());
                     break;
@@ -1243,9 +1226,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         if (!remote.hasSyncSupport()) {
             // TODO: remove once destination sync is added.
             popupMenu.getMenu().findItem(R.id.action_sync).setVisible(false);
-        }
-        if (!remote.hasLinkSupport()) {
-            popupMenu.getMenu().findItem(R.id.action_link).setVisible(false);
         }
         if (remote.isRemoteType(RemoteItem.LOCAL) || remote.isPathAlias()) {
             // TODO: replace with .setTitle(copy) once destination copy is added
@@ -1971,61 +1951,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                     Toasty.error(context, getString(R.string.error_emptying_trash), Toast.LENGTH_SHORT, true).show();
                 }
             }
-        }
-    }
-
-    @SuppressLint("StaticFieldLeak")
-    private class LinkTask extends AsyncTask<String, Void, String> {
-
-        private LoadingDialog loadingDialog;
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            loadingDialog = new LoadingDialog()
-                    .setTitle(R.string.generating_public_link);
-            if (getFragmentManager() != null) {
-                loadingDialog.show(getChildFragmentManager(), "loading dialog");
-            }
-        }
-
-        @Override
-        protected String doInBackground(String... strings) {
-            String linkPath = strings[0];
-            return rclone.link(remote, linkPath);
-        }
-
-        @Override
-        protected void onPostExecute(String link) {
-            Dialogs.dismissSilently(loadingDialog);
-            if (null == getContext()) {
-                return;
-            }
-
-            if (link == null) {
-                Toasty.error(context, getString(R.string.error_generating_link), Toast.LENGTH_SHORT, true).show();
-                return;
-            }
-
-            LinkDialog linkDialog = new LinkDialog()
-                    .setLinkUrl(link);
-            if (getFragmentManager() != null && !getChildFragmentManager().isStateSaved()) {
-                linkDialog.show(getChildFragmentManager(), "link dialog");
-            }
-
-            ClipboardManager clipboardManager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-            ClipData clipData = ClipData.newPlainText("Copied link", link);
-            if (clipboardManager == null) {
-                return;
-            }
-            clipboardManager.setPrimaryClip(clipData);
-            Toasty.info(context, getString(R.string.link_copied_to_clipboard), Toast.LENGTH_SHORT, true).show();
-        }
-
-        @Override
-        protected void onCancelled() {
-            super.onCancelled();
-            Dialogs.dismissSilently(loadingDialog);
         }
     }
 }

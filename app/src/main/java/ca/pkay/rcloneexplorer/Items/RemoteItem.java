@@ -149,13 +149,6 @@ public class RemoteItem implements Comparable<RemoteItem>, Parcelable {
         }
     }
 
-    public boolean hasLinkSupport(){
-        if (isRemoteType(CRYPT, LOCAL) || isPathAlias) {
-            return false;
-        }
-        return true;
-    }
-
     // TODO: check callers once destination sync is added
     public boolean hasSyncSupport() {
         if (isRemoteType(LOCAL) || isPathAlias) {

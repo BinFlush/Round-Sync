@@ -33,11 +33,6 @@
         app:showAsAction="never" />
 
     <item
-        android:id="@+id/action_link"
-        android:title="@string/link"
-        app:showAsAction="never" />
-
-    <item
         android:id="@+id/action_sync"
         android:title="@string/sync"
         app:showAsAction="never" />
