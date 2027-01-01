@@ -179,6 +179,30 @@ public final class WorkingCopies {
     }
 
     /**
+     * @return a file of this name in the folder. If the folder already holds
+     * one, the name gets a number before its ending, as in "photo (1).jpg",
+     * or at its end when it has none, so that two files of the same name in
+     * one share both have a copy.
+     */
+    @NonNull
+    public static File freeFile(@NonNull File dir, @NonNull String name) {
+        File file = new File(dir, name);
+        if (!file.exists()) {
+            return file;
+        }
+        // A dot at the very start belongs to the name, as in ".profile".
+        int dot = name.lastIndexOf('.');
+        String stem = dot > 0 ? name.substring(0, dot) : name;
+        String ending = dot > 0 ? name.substring(dot) : "";
+        int number = 1;
+        do {
+            file = new File(dir, stem + " (" + number + ")" + ending);
+            number++;
+        } while (file.exists());
+        return file;
+    }
+
+    /**
      * Whether the name can be used for a file directly inside a folder. A
      * name comes from outside the app, from a listing or from a share, and
      * anything but a plain file name could place the file somewhere else.

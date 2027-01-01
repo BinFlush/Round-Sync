@@ -351,19 +351,15 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                     success = false;
                     continue;
                 }
-                File outFile = new File(copyDir, fileName);
+                // A second file of the same name gets a number in its name.
+                File outFile = WorkingCopies.freeFile(copyDir, fileName);
                 try (InputStream in = getContentResolver().openInputStream(uri);
                      FileOutputStream out = new FileOutputStream(outFile)) {
                     if (null == in) {
                         success = false;
                         continue;
                     }
-                    // Two files of the same name in one share have one copy:
-                    // the second replaces the first. It is uploaded once.
-                    String copyPath = outFile.getAbsolutePath();
-                    if (!uploadList.contains(copyPath)) {
-                        uploadList.add(copyPath);
-                    }
+                    uploadList.add(outFile.getAbsolutePath());
                     byte[] buf = new byte[4096];
                     int len;
                     while (!isCancelled() && (len = in.read(buf)) > 0) {
