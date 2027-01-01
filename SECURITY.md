@@ -29,4 +29,3 @@ The app relies on the platform for protecting its private directories and execut
 ## Current state of security
 _While we do not consider those things security vulnerabilities, they are on our "security" todo list for new/improved protections._
 - The rclone configuration file is stored without additional encryption in app-private storage ([issue](https://github.com/x0b/rcx/issues/12)).
-- Some operations may use your flash storage as temporary storage location, if they are too large for app-internal storage. Depending on your Android version, those files may temporarily be available to other apps that you have granted external storage or storage manager permissions.

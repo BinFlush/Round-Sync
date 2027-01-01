@@ -40,6 +40,7 @@ import ca.pkay.rcloneexplorer.Rclone;
 import ca.pkay.rcloneexplorer.RuntimeConfiguration;
 import ca.pkay.rcloneexplorer.util.ActivityHelper;
 import ca.pkay.rcloneexplorer.util.FLog;
+import ca.pkay.rcloneexplorer.util.WorkingCopies;
 import ca.pkay.rcloneexplorer.workmanager.EphemeralTaskManager;
 import es.dmoral.toasty.Toasty;
 
@@ -50,6 +51,12 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
     private Fragment fragment;
     private ArrayList<String> uploadList;
     private boolean isDataReady;
+    // The copies of what was shared, in a folder of this screen's own.
+    private File copyDir;
+    private CopyFile copyTask;
+    // Whether the copies are queued for upload, or will be when the copying
+    // has ended. From then on the upload removes them.
+    private boolean destinationChosen;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -68,6 +75,7 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
 
         Rclone rclone = new Rclone(this);
         uploadList = new ArrayList<>();
+        EphemeralTaskManager.Companion.removeLeftoverShares(this);
 
         Intent intent = getIntent();
         String action = intent.getAction();
@@ -91,6 +99,18 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                     .show();
         } else {
             startRemotesFragment();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (!destinationChosen) {
+            // Nothing will be uploaded from this screen, so its copies go.
+            if (copyTask != null) {
+                copyTask.cancel(false);
+            }
+            WorkingCopies.deleteSharedDir(this, copyDir);
         }
     }
 
@@ -130,12 +150,19 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
 
     @Override
     public void onShareDestinationSelected(RemoteItem remote, String path) {
+        if (destinationChosen) {
+            // A second tap. The copies are uploaded once.
+            return;
+        }
+        destinationChosen = true;
         new UploadTask(this, remote, path).execute();
     }
 
     private void copyFiles(ArrayList<Uri> uris) {
         isDataReady = false;
-        new CopyFile(this, uris).execute();
+        copyDir = WorkingCopies.newSharedDir(this);
+        copyTask = new CopyFile(this, uris);
+        copyTask.execute();
     }
 
     /**
@@ -223,13 +250,21 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
             loadingDialog = new LoadingDialog()
                     .setTitle(R.string.loading)
                     .setNegativeButton(R.string.cancel)
-                    .setOnNegativeListener(() -> cancel(true));
+                    .setOnNegativeListener(() -> {
+                        if (getStatus() == AsyncTask.Status.FINISHED) {
+                            // The uploads are queued and keep their copies.
+                            return;
+                        }
+                        // The user stops the wait and can choose again.
+                        destinationChosen = false;
+                        cancel(true);
+                    });
             loadingDialog.show(getSupportFragmentManager(), "loading dialog");
         }
 
         @Override
         protected Void doInBackground(Void... voids) {
-            while (!isDataReady) {
+            while (!isDataReady && !isCancelled()) {
                 try {
                     Thread.sleep(3000);
                 } catch (InterruptedException e) {
@@ -262,10 +297,6 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         return provider == null || !getPackageName().equals(provider.packageName);
     }
 
-    private static boolean isPlainFileName(@NonNull String name) {
-        return !name.isEmpty() && !name.contains("/") && !name.equals(".") && !name.equals("..");
-    }
-
     @SuppressLint("StaticFieldLeak")
     private class CopyFile extends AsyncTask<Void, Void, Boolean> {
 
@@ -281,7 +312,14 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         @Override
         protected Boolean doInBackground(Void... voids) {
             boolean success = true;
+            if (copyDir == null) {
+                FLog.w(TAG, "Can't make a folder for the copies");
+                return false;
+            }
             for (Uri uri : uris) {
+                if (isCancelled()) {
+                    return false;
+                }
                 String fileName;
                 if (null == uri || null == uri.getScheme() || null == uri.getPath()) {
                     FLog.w(TAG, "Can't copy invalid uri %s", uri);
@@ -307,25 +345,28 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                     continue;
                 }
                 // The name comes with the share. Anything but a plain file name
-                // could place the copy outside of the cache directory.
-                if (!isPlainFileName(fileName)) {
+                // could place the copy outside of its folder.
+                if (!WorkingCopies.isPlainFileName(fileName)) {
                     FLog.w(TAG, "Can't copy file with invalid name %s", fileName);
                     success = false;
                     continue;
                 }
-                // todo: encrypt external cache
-                File cacheDir = getExternalCacheDir();
-                File outFile = new File(cacheDir, fileName);
+                File outFile = new File(copyDir, fileName);
                 try (InputStream in = getContentResolver().openInputStream(uri);
                      FileOutputStream out = new FileOutputStream(outFile)) {
                     if (null == in) {
                         success = false;
                         continue;
                     }
-                    uploadList.add(outFile.getAbsolutePath());
+                    // Two files of the same name in one share have one copy:
+                    // the second replaces the first. It is uploaded once.
+                    String copyPath = outFile.getAbsolutePath();
+                    if (!uploadList.contains(copyPath)) {
+                        uploadList.add(copyPath);
+                    }
                     byte[] buf = new byte[4096];
                     int len;
-                    while ((len = in.read(buf)) > 0) {
+                    while (!isCancelled() && (len = in.read(buf)) > 0) {
                         out.write(buf, 0, len);
                     }
                     out.flush();
@@ -366,6 +407,14 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                 finish();
             }
             isDataReady = true;
+        }
+
+        @Override
+        protected void onCancelled() {
+            super.onCancelled();
+            // The screen is gone. This removes a file that was still being
+            // written when the screen deleted the folder.
+            WorkingCopies.deleteSharedDir(SharingActivity.this, copyDir);
         }
     }
 }

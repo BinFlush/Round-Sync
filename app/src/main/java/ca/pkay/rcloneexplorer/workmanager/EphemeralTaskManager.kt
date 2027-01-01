@@ -8,6 +8,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import ca.pkay.rcloneexplorer.Items.FileItem
 import ca.pkay.rcloneexplorer.Items.RemoteItem
+import ca.pkay.rcloneexplorer.util.WorkingCopies
 import de.felixnuesse.extract.notifications.implementations.DeleteWorkerNotification
 import de.felixnuesse.extract.notifications.implementations.DownloadWorkerNotification
 import de.felixnuesse.extract.notifications.implementations.MoveWorkerNotification
@@ -87,6 +88,29 @@ class EphemeralTaskManager(private var mContext: Context) {
 
             addFileItemToData(EphemeralWorker.DELETE_FILE, file, data)
             EphemeralTaskManager(context).work(data.build(), "")
+        }
+
+        /**
+         * Removes the copies of shared files that an earlier run of the app
+         * left behind. It looks on a thread of its own, and only removes
+         * them while no work of this kind waits or runs: an upload that was
+         * queued earlier still needs its copy.
+         */
+        fun removeLeftoverShares(context: Context) {
+            val appContext = context.applicationContext
+            // WorkManager (read in 2.9.0) gives every request its worker's
+            // class name as a tag.
+            val work = WorkManager.getInstance(appContext)
+                .getWorkInfosByTag(EphemeralWorker::class.java.name)
+            work.addListener({
+                try {
+                    if (work.get().all { it.state.isFinished }) {
+                        WorkingCopies.removeLeftoverShares(appContext)
+                    }
+                } catch (e: Exception) {
+                    Log.w("EphemeralTaskManager", "Can't look for leftover copies", e)
+                }
+            }, { command -> Thread(command).start() })
         }
 
         private fun addFileItemToData(key: String, fileItem: FileItem, data: Data.Builder){

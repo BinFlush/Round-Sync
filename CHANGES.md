@@ -42,6 +42,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: check what other apps send to the main screen and the sharing screen, the two screens they can start. A share of several files without a list, entries that are not addresses, an error from the sending app while its file was read, and extras that cannot be unpacked each ended the app.
 * 2027-01-01: open a remote for the app's own launcher shortcuts only. The main screen opened the remote that an intent named, for every app that started it; for most kinds of remote that connects and logs in. New shortcuts start the main screen by a name that other apps cannot use. A shortcut made before this change opens the list of remotes.
 * 2027-01-01: remove "Link". Where rclone can make a public link, a tap on it made one for the file or folder and copied it to the clipboard, without a question first. The app set no end date and had no way to take a link back.
+* 2027-01-01: keep the app's working copies in its own storage: a file of a remote that another app is asked to show, and a file that another app shared, until its upload has ended. They lay in the app's cache folder on shared storage, which was emptied when the main screen closed. On Android 9 and older, other apps with storage access can reach that folder.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:
