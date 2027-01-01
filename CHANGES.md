@@ -35,6 +35,7 @@ Square Sync started as a copy of the AB fork of Round Sync, taken at its release
 * 2027-01-01: let rclone choose the port of its local server, and read the port from the line rclone writes at its start. The app picked a free port itself and passed the number on. The address of a thumbnail is now put together when the picture is fetched, from the server that runs at that moment.
 * 2027-01-01: check every downloaded library and build plugin against a SHA-256 checksum in `gradle/verification-metadata.xml`. Libraries were downloaded without checksums. JitPack is now a source for Toasty, rfc3339parser and AppIntro only; it was one for every library and for build plugins.
 * 2027-01-01: rewrite the README for Square Sync and move this list out of it, into `CHANGES.md`. The README had Round Sync's title, badges and install links, and described the "Intents" feature that is switched off here.
+* 2027-01-01: close the receiver for the phone's start message to other apps. It sets the schedules again after a restart. Every app could send to it, and a message without an action made it fail.
 
 ## Changes made by the AB fork
 The AB fork's README described it as a "Personal fork with some newer patches merged" and listed these changes:
